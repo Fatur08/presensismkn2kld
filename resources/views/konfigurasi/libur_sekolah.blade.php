@@ -49,7 +49,7 @@
                                     <form action="/murid" method="GET">
                                         <div class="row">
                                             <div class="col-4">
-                                                <div class="form-group">
+                                                <div class="input-icon mb-3">
                                                     <span class="input-icon-addon">
                                                         <!-- Download SVG icon from http://tabler-icons.io/i/user -->
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -76,7 +76,7 @@
                                                 </div>
                                             </div>
                                             <div class="col-4">
-                                                <div class="input-icon">
+                                                <div class="input-icon mb-3">
                                                     <span class="input-icon-addon">
                                                         <!-- Download SVG icon from http://tabler-icons.io/i/user -->
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
