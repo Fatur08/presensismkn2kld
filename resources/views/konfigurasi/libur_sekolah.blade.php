@@ -146,10 +146,14 @@
                                                         <td class="text-center">{{ $item->tanggal }}</td>
                                                         <td>{{ $item->keterangan }}</td>
                                                         <td class="text-center">
-                                                            <a href="#" class="edit btn btn-sm btn-primary"
-                                                                data-id="{{ $item->id }}">Edit</a>
-                                                            <a href="#" class="delete-confirm btn btn-sm btn-danger"
-                                                                data-id="{{ $item->id }}">Hapus</a>
+                                                            <form
+                                                                action="/konfigurasi/hapus_libur_sekolah/{{ $item->id }}"
+                                                                method="POST" class="d-inline">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a href="#"
+                                                                    class="delete-confirm btn btn-sm btn-danger">Hapus</a>
+                                                            </form>
                                                         </td>
                                                     </tr>
                                                 @endforeach
@@ -319,8 +323,8 @@
             });
 
             $(".delete-confirm").click(function(e) {
-                var form = $(this).closest('form');
                 e.preventDefault();
+                var form = $(this).closest('form');
                 Swal.fire({
                     title: "Apakah Anda Yakin Data Libur ini Ingin Di Hapus?",
                     text: "Jika Ya Maka Data Akan Terhapus Permanen",
@@ -333,11 +337,6 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.submit();
-                        Swal.fire({
-                            title: "Deleted!",
-                            text: "Data Berhasil Di Hapus",
-                            icon: "success"
-                        });
                     }
                 });
             });

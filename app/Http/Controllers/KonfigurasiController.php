@@ -156,4 +156,18 @@ class KonfigurasiController extends Controller
             return Redirect::back()->with(['warning' => 'Data Libur Gagal Ditambahkan']);
         }
     }
+
+
+
+
+    public function hapus_libur_sekolah($id)
+    {
+        $hapus = DB::table('libur_sekolah')->where('id', $id)->delete();
+
+        if ($hapus) {
+            return redirect()->back()->with('success', 'Data libur berhasil dihapus');
+        }
+
+        return redirect()->back()->with('error', 'Data libur gagal dihapus');
+    }
 }
