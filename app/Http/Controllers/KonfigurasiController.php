@@ -106,34 +106,42 @@ class KonfigurasiController extends Controller
         $cari_tanggal_libur = $request->cari_tanggal_libur;
         $cari_keterangan_libur = $request->cari_keterangan_libur;
 
-        // Dianggap "sudah cari" kalau salah satu kolom pencarian diisi
         $sudahCari = filled($cari_tanggal_libur) || filled($cari_keterangan_libur);
 
-        $libur = collect();
-        $dataKosong = false;
+        $query = DB::table('libur_sekolah');
 
         if ($sudahCari) {
-            $query = DB::table('libur_sekolah');
-
             if (filled($cari_tanggal_libur)) {
-                $query->whereDate('tanggal', $cari_tanggal_libur); // format 2026-12-05
+                $query->whereDate('tanggal', $cari_tanggal_libur);
             }
-
             if (filled($cari_keterangan_libur)) {
                 $query->where('keterangan', 'like', '%' . $cari_keterangan_libur . '%');
             }
-
-            $libur = $query->orderBy('tanggal', 'asc')
-                ->paginate(10)
-                ->appends($request->only(['cari_tanggal_libur', 'cari_keterangan_libur']));
-
-            $dataKosong = $libur->isEmpty();
+            $judul = 'Hasil Pencarian';
+        } else {
+            // Default: hanya bulan yang sedang berjalan
+            $query->whereYear('tanggal', now()->year)
+                ->whereMonth('tanggal', now()->month);
+            $judul = 'Libur Bulan ' . now()->locale('id')->translatedFormat('F Y');
         }
+
+        $libur = $query->orderBy('tanggal', 'asc')
+            ->orderBy('id', 'asc')
+            ->paginate(10)
+            ->appends($request->only(['cari_tanggal_libur', 'cari_keterangan_libur']));
+
+        $libur->getCollection()->transform(function ($item) {
+            $item->tanggal_tampil = Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y');
+            return $item;
+        });
+
+        $dataKosong = $libur->isEmpty();
 
         return view('konfigurasi.libur_sekolah', compact(
             'libur',
-            'sudahCari',
+            'judul',
             'dataKosong',
+            'sudahCari',
             'cari_tanggal_libur',
             'cari_keterangan_libur'
         ));
