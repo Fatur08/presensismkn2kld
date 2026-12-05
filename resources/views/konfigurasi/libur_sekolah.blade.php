@@ -10,9 +10,9 @@
                 </div>
                 <div class="col-auto">
                     <a href="#" class="btn btn-primary" id="btnTambahLibur">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                             <path d="M12 5l0 14" />
                             <path d="M5 12l14 0" />
@@ -46,15 +46,16 @@
                             </div>
                             <div class="row">
                                 <div class="col-12">
-                                    <form action="/murid" method="GET">
+                                    <form action="/konfigurasi/libur_sekolah" method="GET">
                                         <div class="row">
                                             <div class="col-4">
                                                 <div class="input-icon mb-3">
                                                     <span class="input-icon-addon">
                                                         <!-- Download SVG icon from http://tabler-icons.io/i/user -->
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                            height="24" viewBox="0 0 24 24" fill="none"
+                                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
                                                             class="icon icon-tabler icons-tabler-outline icon-tabler-calendar-event">
                                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                                             <path
@@ -79,9 +80,10 @@
                                                 <div class="input-icon mb-3">
                                                     <span class="input-icon-addon">
                                                         <!-- Download SVG icon from http://tabler-icons.io/i/user -->
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                            height="24" viewBox="0 0 24 24" fill="none"
+                                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
                                                             class="icon icon-tabler icons-tabler-outline icon-tabler-file-info">
                                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                                             <path d="M14 3v4a1 1 0 0 0 1 1h4" />
@@ -99,9 +101,10 @@
                                             <div class="col-4">
                                                 <div class="form-group">
                                                     <button class="btn btn-primary w-100" type="submit">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                            height="24" viewBox="0 0 24 24" fill="none"
+                                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                            stroke-linejoin="round"
                                                             class="icon icon-tabler icons-tabler-outline icon-tabler-search">
                                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                                             <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
@@ -117,18 +120,42 @@
                             </div>
                             <div class="row mt-2">
                                 <div class="col-12">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th style='text-align: center;'>No.</th>
-                                                <th style='text-align: center;'>Tanggal Libur</th>
-                                                <th style='text-align: center;'>Keterangan Libur</th>
-                                                <th style='text-align: center;'>Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                        </tbody>
-                                    </table>
+                                    @if (!$sudahCari)
+                                        <div class="alert alert-info text-center">
+                                            Silakan lakukan pencarian terlebih dahulu
+                                        </div>
+                                    @elseif($dataKosong)
+                                        <div class="alert alert-warning text-center">
+                                            Data tidak ditemukan
+                                        </div>
+                                    @else
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th style='text-align: center;'>No.</th>
+                                                    <th style='text-align: center;'>Tanggal Libur</th>
+                                                    <th style='text-align: center;'>Keterangan Libur</th>
+                                                    <th style='text-align: center;'>Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($libur as $item)
+                                                    <tr>
+                                                        <td class="text-center">{{ $libur->firstItem() + $loop->index }}
+                                                        </td>
+                                                        <td class="text-center">{{ $item->tanggal_tampil }}</td>
+                                                        <td>{{ $item->keterangan }}</td>
+                                                        <td class="text-center">
+                                                            <a href="#" class="edit btn btn-sm btn-primary"
+                                                                data-id="{{ $item->id }}">Edit</a>
+                                                            <a href="#" class="delete-confirm btn btn-sm btn-danger"
+                                                                data-id="{{ $item->id }}">Hapus</a>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -155,9 +182,9 @@
                                 <div class="input-icon mb-3">
                                     <span class="input-icon-addon">
                                         <!-- Download SVG icon from http://tabler-icons.io/i/user -->
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round"
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round"
                                             class="icon icon-tabler icons-tabler-outline icon-tabler-calendar-event">
                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                             <path
@@ -182,9 +209,9 @@
                                 <div class="input-icon mb-3">
                                     <span class="input-icon-addon">
                                         <!-- Download SVG icon from http://tabler-icons.io/i/user -->
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round"
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round"
                                             class="icon icon-tabler icons-tabler-outline icon-tabler-file-info">
                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                             <path d="M14 3v4a1 1 0 0 0 1 1h4" />
@@ -203,9 +230,9 @@
                             <div class="col-12">
                                 <div class="form-group">
                                     <button class="btn btn-primary w-100">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round"
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round"
                                             class="icon icon-tabler icons-tabler-outline icon-tabler-send">
                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                             <path d="M10 14l11 -11" />
@@ -225,14 +252,18 @@
 @endsection
 @push('myscript')
     <script>
-        $(function () {
+        $(function() {
             // Bahasa Indonesia untuk datepicker (nama bulan dan hari)
             $.fn.datepicker.dates['id'] = {
                 days: ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
                 daysShort: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
                 daysMin: ["Mg", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"],
-                months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
-                monthsShort: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+                months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
+                    "Oktober", "November", "Desember"
+                ],
+                monthsShort: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov",
+                    "Des"
+                ],
                 today: "Hari ini",
                 clear: "Hapus",
                 weekStart: 1
@@ -251,7 +282,7 @@
                 todayHighlight: true,
                 format: 'dd MM yyyy',
                 language: 'id'
-            }).on('changeDate', function (e) {
+            }).on('changeDate', function(e) {
                 $("#cari_tanggal_libur").val(e.date ? formatYmd(e.date) : '');
             });
 
@@ -260,16 +291,16 @@
                 todayHighlight: true,
                 format: 'dd MM yyyy',
                 language: 'id'
-            }).on('changeDate', function (e) {
+            }).on('changeDate', function(e) {
                 $("#tanggal_libur").val(e.date ? formatYmd(e.date) : '');
             });
 
 
-            $("#btnTambahLibur").click(function () {
+            $("#btnTambahLibur").click(function() {
                 $("#modal-inputlibur").modal("show");
             });
 
-            $(".edit").click(function () {
+            $(".edit").click(function() {
                 var nisn = $(this).data('nisn');
                 console.log("NISN yang dikirim : ", nisn);
                 $.ajax({
@@ -280,14 +311,14 @@
                         _token: "{{ csrf_token() }}",
                         nisn: nisn
                     },
-                    success: function (respond) {
+                    success: function(respond) {
                         $("#loadeditform").html(respond);
                     }
                 });
                 $("#modal-editmurid").modal("show");
             });
 
-            $(".delete-confirm").click(function (e) {
+            $(".delete-confirm").click(function(e) {
                 var form = $(this).closest('form');
                 e.preventDefault();
                 Swal.fire({
@@ -311,7 +342,7 @@
                 });
             });
 
-            $("#FormTambahLibur").submit(function () {
+            $("#FormTambahLibur").submit(function() {
                 var tanggal_libur = $("#tanggal_libur").val();
                 var keterangan_libur = $("#keterangan_libur").val();
 

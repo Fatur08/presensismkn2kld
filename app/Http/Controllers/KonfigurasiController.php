@@ -101,9 +101,42 @@ class KonfigurasiController extends Controller
 
 
 
-    public function libur_sekolah()
+    public function libur_sekolah(Request $request)
     {
-        return view('konfigurasi.libur_sekolah');
+        $cari_tanggal_libur = $request->cari_tanggal_libur;
+        $cari_keterangan_libur = $request->cari_keterangan_libur;
+
+        // Dianggap "sudah cari" kalau salah satu kolom pencarian diisi
+        $sudahCari = filled($cari_tanggal_libur) || filled($cari_keterangan_libur);
+
+        $libur = collect();
+        $dataKosong = false;
+
+        if ($sudahCari) {
+            $query = DB::table('libur_sekolah');
+
+            if (filled($cari_tanggal_libur)) {
+                $query->whereDate('tanggal', $cari_tanggal_libur); // format 2026-12-05
+            }
+
+            if (filled($cari_keterangan_libur)) {
+                $query->where('keterangan', 'like', '%' . $cari_keterangan_libur . '%');
+            }
+
+            $libur = $query->orderBy('tanggal', 'asc')
+                ->paginate(10)
+                ->appends($request->only(['cari_tanggal_libur', 'cari_keterangan_libur']));
+
+            $dataKosong = $libur->isEmpty();
+        }
+
+        return view('konfigurasi.libur_sekolah', compact(
+            'libur',
+            'sudahCari',
+            'dataKosong',
+            'cari_tanggal_libur',
+            'cari_keterangan_libur'
+        ));
     }
 
 
