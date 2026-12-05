@@ -142,19 +142,34 @@ class KonfigurasiController extends Controller
 
     public function store_libur_sekolah(Request $request)
     {
+        $request->validate([
+            'tanggal_libur' => 'required|date',
+            'keterangan_libur' => 'required|string|max:255',
+        ]);
+
         $tanggal_libur = $request->tanggal_libur;
-        $keterangan_libur = $request->keterangan_libur;
+        $keterangan_libur = trim($request->keterangan_libur);
+
+        // Cek: tanggal DAN keterangan yang sama persis sudah ada
+        $sudahAda = DB::table('libur_sekolah')
+            ->whereDate('tanggal', $tanggal_libur)
+            ->where('keterangan', $keterangan_libur)
+            ->exists();
+
+        if ($sudahAda) {
+            return Redirect::back()->with(['error' => 'Libur "' . $keterangan_libur . '" pada tanggal tersebut sudah terdaftar']);
+        }
 
         $insert = DB::table('libur_sekolah')->insert([
             'tanggal' => $tanggal_libur,
-            'keterangan' => $keterangan_libur
+            'keterangan' => $keterangan_libur,
         ]);
 
         if ($insert) {
             return Redirect::back()->with(['success' => 'Data Libur Berhasil Ditambahkan']);
-        } else {
-            return Redirect::back()->with(['warning' => 'Data Libur Gagal Ditambahkan']);
         }
+
+        return Redirect::back()->with(['error' => 'Data Libur Gagal Ditambahkan']);
     }
 
 
