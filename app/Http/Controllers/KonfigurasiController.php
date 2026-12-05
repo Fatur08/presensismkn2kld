@@ -128,7 +128,7 @@ class KonfigurasiController extends Controller
 
         $libur = $query->orderBy('tanggal', 'asc')
             ->orderBy('id', 'asc')
-            ->paginate(10)
+            ->paginate(1000)
             ->appends($request->only(['cari_tanggal_libur', 'cari_keterangan_libur']));
 
 
