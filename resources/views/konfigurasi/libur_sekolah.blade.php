@@ -44,6 +44,93 @@
                                     @endif
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <form action="/murid" method="GET">
+                                        <div class="row">
+                                            <div class="col-4">
+                                                <div class="form-group">
+                                                    <span class="input-icon-addon">
+                                                        <!-- Download SVG icon from http://tabler-icons.io/i/user -->
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                            class="icon icon-tabler icons-tabler-outline icon-tabler-calendar-event">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                            <path
+                                                                d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+                                                            <path d="M16 3l0 4" />
+                                                            <path d="M8 3l0 4" />
+                                                            <path d="M4 11l16 0" />
+                                                            <path d="M8 15h2v2h-2z" />
+                                                        </svg>
+                                                    </span>
+                                                    {{-- Input tampilan (05 Desember 2026), tidak ikut dikirim ke server
+                                                    --}}
+                                                    <input type="text" value="" id="cari_tanggal_libur_tampil"
+                                                        class="form-control" placeholder="Cari Tanggal" autocomplete="off"
+                                                        readonly style="background-color: #fff;">
+                                                    {{-- Input tersembunyi yang dikirim ke server (format 2026-12-05) --}}
+                                                    <input type="hidden" id="cari_tanggal_libur" name="cari_tanggal_libur"
+                                                        value="">
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="input-icon">
+                                                    <span class="input-icon-addon">
+                                                        <!-- Download SVG icon from http://tabler-icons.io/i/user -->
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                            class="icon icon-tabler icons-tabler-outline icon-tabler-file-info">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                            <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                                                            <path
+                                                                d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+                                                            <path d="M11 14h1v4h1" />
+                                                            <path d="M12 11h.01" />
+                                                        </svg>
+                                                    </span>
+                                                    <input type="text" value="" id="cari_keterangan_libur"
+                                                        class="form-control" name="cari_keterangan_libur"
+                                                        placeholder="Cari Keterangan Libur">
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="form-group">
+                                                    <button class="btn btn-primary w-100" type="submit">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                            class="icon icon-tabler icons-tabler-outline icon-tabler-search">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                            <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+                                                            <path d="M21 21l-6 -6" />
+                                                        </svg>
+                                                        Cari Libur
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th style='text-align: center;'>No.</th>
+                                                <th style='text-align: center;'>Tanggal Libur</th>
+                                                <th style='text-align: center;'>Keterangan Libur</th>
+                                                <th style='text-align: center;'>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -159,6 +246,15 @@
             }
 
             // Tampilan: 05 Desember 2026, nilai yang dikirim: 2026-12-05
+            $("#cari_tanggal_libur_tampil").datepicker({
+                autoclose: true,
+                todayHighlight: true,
+                format: 'dd MM yyyy',
+                language: 'id'
+            }).on('changeDate', function (e) {
+                $("#cari_tanggal_libur").val(e.date ? formatYmd(e.date) : '');
+            });
+
             $("#tanggal_libur_tampil").datepicker({
                 autoclose: true,
                 todayHighlight: true,
