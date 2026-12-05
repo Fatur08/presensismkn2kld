@@ -143,7 +143,7 @@
                                                     <tr>
                                                         <td class="text-center">{{ $libur->firstItem() + $loop->index }}
                                                         </td>
-                                                        <td class="text-center">{{ $item->tanggal_tampil }}</td>
+                                                        <td class="text-center">{{ $item->tanggal }}</td>
                                                         <td>{{ $item->keterangan }}</td>
                                                         <td class="text-center">
                                                             <a href="#" class="edit btn btn-sm btn-primary"
