@@ -53,8 +53,12 @@
                                             <path d="M8 15h2v2h-2z" />
                                         </svg>
                                     </span>
-                                    <input type="text" value="" id="tanggal_libur" name="tanggal_libur" class="form-control"
-                                        placeholder="Masukkan Tanggal" autocomplete="off">
+                                    {{-- Input tampilan (05 Desember 2026), tidak ikut dikirim ke server --}}
+                                    <input type="text" value="" id="tanggal_libur_tampil" class="form-control"
+                                        placeholder="Masukkan Tanggal" autocomplete="off" readonly
+                                        style="background-color: #fff;">
+                                    {{-- Input tersembunyi yang dikirim ke server (format 2026-12-05) --}}
+                                    <input type="hidden" id="tanggal_libur" name="tanggal_libur" value="">
                                 </div>
                             </div>
                         </div>
@@ -104,10 +108,33 @@
 @push('myscript')
     <script>
         $(function () {
-            $("#tanggal_libur").datepicker({
+            // Bahasa Indonesia untuk datepicker (nama bulan dan hari)
+            $.fn.datepicker.dates['id'] = {
+                days: ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
+                daysShort: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
+                daysMin: ["Mg", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"],
+                months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+                monthsShort: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+                today: "Hari ini",
+                clear: "Hapus",
+                weekStart: 1
+            };
+
+            // Ubah objek Date menjadi 'yyyy-mm-dd' untuk dikirim ke server
+            function formatYmd(d) {
+                var m = ('0' + (d.getMonth() + 1)).slice(-2);
+                var day = ('0' + d.getDate()).slice(-2);
+                return d.getFullYear() + '-' + m + '-' + day;
+            }
+
+            // Tampilan: 05 Desember 2026, nilai yang dikirim: 2026-12-05
+            $("#tanggal_libur_tampil").datepicker({
                 autoclose: true,
                 todayHighlight: true,
-                format: 'yyyy-mm-dd'
+                format: 'dd MM yyyy',
+                language: 'id'
+            }).on('changeDate', function (e) {
+                $("#tanggal_libur").val(e.date ? formatYmd(e.date) : '');
             });
 
 
@@ -178,19 +205,10 @@
                         icon: 'warning',
                         confirmButtonText: 'OK'
                     }).then(() => {
-                        $("#tanggal_libur").focus();
+                        $("#tanggal_libur_tampil").focus();
                     });
                     return false;
                 }
-            });
-
-
-
-            flatpickr("#tanggal_libur", {
-                dateFormat: "d F Y", // format tampilan: 15 September 2025
-                altInput: true,
-                altFormat: "d F Y",
-                locale: "id" // biar bulan pakai bahasa Indonesia
             });
         });
     </script>
