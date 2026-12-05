@@ -137,6 +137,7 @@ Route::middleware(['auth:user'])->group(function () {
     Route::post('/konfigurasi/updatelokasikantor', [KonfigurasiController::class, 'updatelokasikantor']);
     Route::get('/konfigurasi/jamsekolah', [KonfigurasiController::class, 'jamsekolah']);
     Route::post('/konfigurasi/updatejamsekolah', [KonfigurasiController::class, 'updatejamsekolah']);
+    Route::get('/konfigurasi/libur_sekolah', [KonfigurasiController::class, 'libur_sekolah']);
 });
 
 Route::get('send-wa', function () {
