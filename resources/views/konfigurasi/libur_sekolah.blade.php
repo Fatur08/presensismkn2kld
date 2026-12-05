@@ -24,7 +24,7 @@
         </div>
     </div>
 
-    {{-- Modal Input Murid --}}
+    {{-- Modal Input Libur --}}
     <div class="modal modal-blur fade" id="modal-inputlibur" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -33,7 +33,8 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="/murid/store" method="POST" id="FormTambahLibur" enctype="multipart/form-data">
+                    <form action="/konfigurasi/store_libur_sekolah" method="POST" id="FormTambahLibur"
+                        enctype="multipart/form-data">
                         @csrf
                         <div class="row">
                             <div class="col-12">
@@ -167,7 +168,7 @@
                 var form = $(this).closest('form');
                 e.preventDefault();
                 Swal.fire({
-                    title: "Apakah Anda Yakin Data ini Ingin Di Hapus?",
+                    title: "Apakah Anda Yakin Data Libur ini Ingin Di Hapus?",
                     text: "Jika Ya Maka Data Akan Terhapus Permanen",
                     icon: "warning",
                     showCancelButton: true,
@@ -191,17 +192,7 @@
                 var tanggal_libur = $("#tanggal_libur").val();
                 var keterangan_libur = $("#keterangan_libur").val();
 
-                if (keterangan_libur == "") {
-                    Swal.fire({
-                        title: 'Warning!',
-                        text: 'Keterangan Libur Harus Diisi!',
-                        icon: 'warning',
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        $("#keterangan_libur").focus();
-                    });
-                    return false;
-                } else if (tanggal_libur == "") {
+                if (tanggal_libur == "") {
                     Swal.fire({
                         title: 'Warning!',
                         text: 'Tanggal Libur Harus Diisi!',
@@ -209,6 +200,16 @@
                         confirmButtonText: 'OK'
                     }).then(() => {
                         $("#tanggal_libur_tampil").focus();
+                    });
+                    return false;
+                } else if (keterangan_libur == "") {
+                    Swal.fire({
+                        title: 'Warning!',
+                        text: 'Keterangan Libur Harus Diisi!',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        $("#keterangan_libur").focus();
                     });
                     return false;
                 }

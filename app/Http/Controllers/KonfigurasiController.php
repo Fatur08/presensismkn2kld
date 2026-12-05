@@ -105,4 +105,22 @@ class KonfigurasiController extends Controller
     {
         return view('konfigurasi.libur_sekolah');
     }
+
+
+    public function store_libur_sekolah(Request $request)
+    {
+        $tanggal_libur = $request->tanggal_libur;
+        $keterangan_libur = $request->keterangan_libur;
+
+        $insert = DB::table('libur_sekolah')->insert([
+            'tanggal' => $tanggal_libur,
+            'keterangan' => $keterangan_libur
+        ]);
+
+        if ($insert) {
+            return Redirect::back()->with(['success' => 'Data Libur Berhasil Ditambahkan']);
+        } else {
+            return Redirect::back()->with(['warning' => 'Data Libur Gagal Ditambahkan']);
+        }
+    }
 }
