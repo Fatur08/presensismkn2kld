@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
@@ -130,6 +131,8 @@ class KonfigurasiController extends Controller
             ->paginate(10)
             ->appends($request->only(['cari_tanggal_libur', 'cari_keterangan_libur']));
 
+
+        /** @var \Illuminate\Pagination\LengthAwarePaginator $libur */
         $libur->getCollection()->transform(function ($item) {
             $item->tanggal_tampil = Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y');
             return $item;

@@ -143,7 +143,9 @@
                                                     <tr>
                                                         <td class="text-center">{{ $libur->firstItem() + $loop->index }}
                                                         </td>
-                                                        <td class="text-center">{{ $item->tanggal }}</td>
+                                                        <td class="text-center">
+                                                            {{ \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') }}
+                                                        </td>
                                                         <td>{{ $item->keterangan }}</td>
                                                         <td class="text-center">
                                                             <form
