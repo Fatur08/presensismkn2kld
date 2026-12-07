@@ -3,7 +3,7 @@
     <a href="/dashboard" class="item {{ request()->is('dashboard') ? 'active' : '' }}">
         <div class="col">
             <ion-icon name="home-outline"></ion-icon>
-            <strong>Home</strong>
+            <strong>Dashboard</strong>
         </div>
     </a>
     <a href="/presensi/histori" class="item {{ request()->is('presensi/histori') ? 'active' : '' }}">
