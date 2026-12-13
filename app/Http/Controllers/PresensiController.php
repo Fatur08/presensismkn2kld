@@ -209,11 +209,13 @@ class PresensiController extends Controller
         } else {
             if ($absen === 'masuk') {
                 if (!$cek) {
+                    $js = \App\Models\Presensi::jamSekolah();
                     $data = [
                         'nisn' => $nisn,
                         'tgl_presensi' => $tgl_presensi,
                         'jam_in' => $jam,
-                        'lokasi_in' => $lokasi
+                        'lokasi_in' => $lokasi,
+                        'status' => \App\Models\Presensi::hitungStatus($jam, $js->jam_masuk),
                     ];
                     $simpan = DB::table('presensi')->insert($data);
                     if ($simpan) {
