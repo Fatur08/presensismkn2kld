@@ -59,6 +59,9 @@ Route::middleware(['auth:murid'])->group(function () {
     // Cek radius/jarak lokasi siswa
     Route::get('/presensi/cek-jarak', [PresensiController::class, 'cekJarak'])->name('cek.jarak');
 
+    // Cek jam sekolah
+    Route::get('/presensi/cek-waktu', [PresensiController::class, 'cekWaktu'])->name('cek.waktu');
+
     // Edit Profile
     Route::get('/editprofile', [PresensiController::class, 'editprofile']);
     Route::post('/presensi/{nisn}/updateprofile', [PresensiController::class, 'updateprofile']);
