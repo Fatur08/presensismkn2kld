@@ -212,15 +212,10 @@ use Carbon\Carbon;
                                             <div>{{ date('d-m-Y', strtotime($d->tgl_presensi)) }}</div>
                                         </td>
                                         <td>
-                                            <span class="bagde {{ $d->jam_in < $jamMasuk ? 'bg-success' : 'bg-danger' }}">
-                                                {{ $d->jam_in }}
-                                            </span>
+                                            <span class="badge {{ $d->status === 'hadir' ? 'bg-success' : 'bg-danger' }}">
                                         </td>
                                         <td>
-                                            <span
-                                                class="badge {{ $d->jam_out != null && $d->jam_out >= $jamPulangAsli && $d->jam_out <= $jamPulangBatas ? 'bg-success' : 'bg-danger' }}">
-                                                {{ $d->jam_out != null ? $d->jam_out : 'Belum Absen' }}
-                                            </span>
+                                            <span class="badge {{ $d->jam_out != null ? 'bg-success' : 'bg-danger' }}">
                                         </td>
                                     </tr>
                                 @endforeach
@@ -256,9 +251,7 @@ use Carbon\Carbon;
                                             </div>
                                         </td>
                                         <td style="text-align: center; font-size: 13px;">
-                                            <span class="bagde {{ $d->jam_in < $jamMasuk ? 'bg-success' : 'bg-danger' }}">
-                                                {{ $d->jam_in }}
-                                            </span>
+                                            <span class="badge {{ $d->status === 'hadir' ? 'bg-success' : 'bg-danger' }}">
                                         </td>
                                     </tr>
                                 @endforeach
