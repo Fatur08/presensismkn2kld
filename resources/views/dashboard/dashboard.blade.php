@@ -212,10 +212,16 @@ use Carbon\Carbon;
                                             <div>{{ date('d-m-Y', strtotime($d->tgl_presensi)) }}</div>
                                         </td>
                                         <td>
-                                            <span class="badge {{ $d->status === 'hadir' ? 'bg-success' : 'bg-danger' }}">
+                                            <span class="{{ $d->status === 'hadir' ? 'bg-success' : 'bg-danger' }}"
+                                                style="color:#fff; padding:2px 8px; border-radius:6px; font-size:12px;">
+                                                {{ $d->jam_in }}
+                                            </span>
                                         </td>
                                         <td>
-                                            <span class="badge {{ $d->jam_out != null ? 'bg-success' : 'bg-danger' }}">
+                                            <span class="{{ $d->jam_out != null ? 'bg-success' : 'bg-danger' }}"
+                                                style="color:#fff; padding:2px 8px; border-radius:6px; font-size:12px;">
+                                                {{ $d->jam_out != null ? $d->jam_out : 'Belum Absen' }}
+                                            </span>
                                         </td>
                                     </tr>
                                 @endforeach
