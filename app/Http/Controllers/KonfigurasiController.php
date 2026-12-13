@@ -61,8 +61,11 @@ class KonfigurasiController extends Controller
 
     public function updatejamsekolah(Request $request)
     {
+        $mulai_jam_masuk = $request->mulai_jam_masuk;
         $jam_masuk = $request->jam_masuk;
+        $batas_jam_masuk = $request->batas_jam_masuk;
         $jam_pulang = $request->jam_pulang;
+        $batas_jam_pulang = $request->batas_jam_pulang;
 
         // Cek apakah data dengan id = 1 sudah ada
         $cek = DB::table('jamsekolah')->where('id', 1)->first();
@@ -72,8 +75,11 @@ class KonfigurasiController extends Controller
             $update = DB::table('jamsekolah')
                 ->where('id', 1)
                 ->update([
+                    'mulai_jam_masuk' => $mulai_jam_masuk,
                     'jam_masuk' => $jam_masuk,
-                    'jam_pulang' => $jam_pulang
+                    'batas_jam_masuk' => $batas_jam_masuk,
+                    'jam_pulang' => $jam_pulang,
+                    'batas_jam_pulang' => $batas_jam_pulang
                 ]);
 
             if ($update) {
@@ -85,14 +91,17 @@ class KonfigurasiController extends Controller
             // Jika data belum ada, insert
             $insert = DB::table('jamsekolah')->insert([
                 'id' => 1, // pastikan jika kamu ingin set id 1 secara manual
+                'mulai_jam_masuk' => $mulai_jam_masuk,
                 'jam_masuk' => $jam_masuk,
-                'jam_pulang' => $jam_pulang
+                'batas_jam_masuk' => $batas_jam_masuk,
+                'jam_pulang' => $jam_pulang,
+                'batas_jam_pulang' => $batas_jam_pulang
             ]);
 
             if ($insert) {
-                return Redirect::back()->with(['success' => 'Data Berhasil Ditambahkan']);
+                return Redirect::back()->with(['success' => 'Data Jam Sekolah Berhasil Ditambahkan']);
             } else {
-                return Redirect::back()->with(['warning' => 'Data Gagal Ditambahkan']);
+                return Redirect::back()->with(['warning' => 'Data Jam Sekolah Gagal Ditambahkan']);
             }
         }
     }
