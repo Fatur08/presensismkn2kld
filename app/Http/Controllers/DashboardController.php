@@ -14,10 +14,8 @@ class DashboardController extends Controller
     public function index()
     {
         $hariini = date("Y-m-d");
-        $bulanini = 5;      // sementara untuk tes
-        $tahunini = 2026;   // sementara untuk tes
-        //$bulanini = date("m") * 1;
-        //$tahunini = date("Y");
+        $bulanini = date("m") * 1;
+        $tahunini = date("Y");
 
         $nisn = str_pad((string) Auth::guard('murid')->user()->nisn, 10, '0', STR_PAD_LEFT);
 
@@ -63,7 +61,7 @@ class DashboardController extends Controller
         $namabulan = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
         $rekapizin = DB::table('pengajuan_izin')
-            ->selectRaw('COALESCE(SUM(IF(status="i",1,0)),0) as jmlizin, COALESCE(SUM(IF(status="s",1,0)),0) as jmlsakit')
+            ->selectRaw('SUM(IF(status="i",1,0)) as jmlizin, SUM(IF(status="s",1,0)) as jmlsakit')
             ->where('nisn', $nisn)
             ->whereMonth('tgl_izin', $bulanini)
             ->whereYear('tgl_izin', $tahunini)
