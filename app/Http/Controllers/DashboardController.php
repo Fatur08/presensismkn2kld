@@ -63,7 +63,7 @@ class DashboardController extends Controller
         $namabulan = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
         $rekapizin = DB::table('pengajuan_izin')
-            ->selectRaw('SUM(IF(status="i",1,0)) as jmlizin, SUM(IF(status="s",1,0)) as jmlsakit')
+            ->selectRaw('COALESCE(SUM(IF(status="i",1,0)),0) as jmlizin, COALESCE(SUM(IF(status="s",1,0)),0) as jmlsakit')
             ->where('nisn', $nisn)
             ->whereMonth('tgl_izin', $bulanini)
             ->whereYear('tgl_izin', $tahunini)
@@ -99,7 +99,7 @@ class DashboardController extends Controller
             ->first();
 
         $rekapizin = DB::table('pengajuan_izin')
-            ->selectRaw('SUM(IF(status="i",1,0)) as jmlizin, SUM(IF(status="s",1,0)) as jmlsakit')
+            ->selectRaw('COALESCE(SUM(IF(status="i",1,0)),0) as jmlizin, COALESCE(SUM(IF(status="s",1,0)),0) as jmlsakit')
             ->where('tgl_izin', $hariini)
             ->where('status_approved', 1)
             ->first();
