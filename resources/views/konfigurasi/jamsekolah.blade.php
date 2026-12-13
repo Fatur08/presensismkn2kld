@@ -33,7 +33,7 @@
             <form action="/konfigurasi/updatejamsekolah" method="POST">
                 @csrf
                 <div class="row">
-                    <div class="col-lg-8">
+                    <div class="col-lg-12">
                         <div class="row row-cards">
                             @foreach ($kelompok as $judul => $fields)
                                 <div class="col-md-6">
