@@ -72,7 +72,6 @@
 
 @push('myscript')
     <script>
-
         var notifikasi_in = document.getElementById('notifikasi_in');
         var notifikasi_out = document.getElementById('notifikasi_out');
         var radius_sound = document.getElementById('radius_sound');
@@ -150,7 +149,51 @@
             alert("Terjadi kesalahan");
         }
 
-        $("#takeabsen").click(function (e) {
+        // Pengecekan 3: jarak murid dengan sekolah, lalu lanjut ke verifikasi wajah
+        function cekJarakDanLanjut(lokasi, absen_masuk, absen_pulang) {
+            $.ajax({
+                url: "{{ route('cek.jarak') }}", // Ganti dengan route pengecekan jarak
+                type: "GET",
+                data: {
+                    lokasi: lokasi
+                },
+                success: function(responseJarak) {
+                    if (responseJarak.status === "dalam_jangkauan") {
+                        // Jika dalam radius, lanjutkan absensi
+                        $.ajax({
+                            url: "{{ route('face.token') }}",
+                            type: "POST",
+                            data: {
+                                _token: "{{ csrf_token() }}",
+                                lokasi: lokasi,
+                                absen_masuk: absen_masuk,
+                                absen_pulang: absen_pulang
+                            },
+                            success: function(res) {
+                                window.location.href = res.url;
+                            },
+                            error: function() {
+                                alert("Gagal memulai verifikasi wajah.");
+                            }
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Diluar Jangkauan!',
+                            text: `Jarak Anda ${responseJarak.jarak} meter dari sekolah. Tidak bisa absen.`,
+                            timer: 5000,
+                            showConfirmButton: false
+                        });
+                        //alert("Anda berada di luar jangkauan sekolah. Tidak dapat melakukan absensi.");
+                    }
+                },
+                error: function() {
+                    alert("Terjadi kesalahan saat memeriksa jarak lokasi.");
+                }
+            });
+        }
+
+        $("#takeabsen").click(function(e) {
             e.preventDefault(); // Hindari perilaku default
 
             const name = "{{ Auth::guard('murid')->user()->nama_lengkap }}";
@@ -158,12 +201,17 @@
             const photo = "{{ Auth::guard('murid')->user()->foto }}";
             var lokasi = $('#lokasi').val();
 
-            // AJAX Pertama: Cek status absensi siswa
+            // Jenis presensi mengikuti tombol yang tampil (Absen Masuk / Absen Pulang)
+            const jenis = "{{ $cek > 0 ? 'pulang' : 'masuk' }}";
+
+            // Pengecekan 1: status absensi murid
             $.ajax({
                 url: "{{ route('cek.absen') }}", // Ganti dengan route untuk mengecek absensi siswa
                 type: "GET",
-                data: { nisn: nisn },
-                success: function (response) {
+                data: {
+                    nisn: nisn
+                },
+                success: function(response) {
                     let absen_masuk = false;
                     let absen_pulang = false;
 
@@ -184,50 +232,41 @@
                     // Arahkan ke halaman absensi dengan parameter yang sesuai
                     //window.location.href = `http://localhost:9000?name=${encodeURIComponent(name)}&nisn=${encodeURIComponent(nisn)}&photo=${photo}&lokasi=${lokasi}&absen_masuk=${absen_masuk}&absen_pulang=${absen_pulang}`;
 
-                    // AJAX Kedua: Cek jarak siswa dengan sekolah sebelum absen
+                    // Pengecekan 2: waktu presensi sesuai konfigurasi jam sekolah
                     $.ajax({
-                        url: "{{ route('cek.jarak') }}", // Ganti dengan route pengecekan jarak
+                        url: "{{ route('cek.waktu') }}",
                         type: "GET",
-                        data: { lokasi: lokasi },
-                        success: function (responseJarak) {
-                            if (responseJarak.status === "dalam_jangkauan") {
-                                // Jika dalam radius, lanjutkan absensi
-                                $.ajax({
-                                    url: "{{ route('face.token') }}",
-                                    type: "POST",
-                                    data: {
-                                        _token: "{{ csrf_token() }}",
-                                        lokasi: lokasi,
-                                        absen_masuk: absen_masuk,
-                                        absen_pulang: absen_pulang
-                                    },
-                                    success: function (res) { window.location.href = res.url; },
-                                    error: function () { alert("Gagal memulai verifikasi wajah."); }
-                                });
-                            } else {
+                        data: {
+                            jenis: jenis
+                        },
+                        success: function(responseWaktu) {
+                            if (responseWaktu.status !== "diizinkan") {
                                 Swal.fire({
-                                    icon: 'error',
-                                    title: 'Diluar Jangkauan!',
-                                    text: `Jarak Anda ${responseJarak.jarak} meter dari sekolah. Tidak bisa absen.`,
+                                    icon: 'warning',
+                                    title: responseWaktu.judul,
+                                    text: responseWaktu.pesan,
                                     timer: 5000,
                                     showConfirmButton: false
                                 });
-                                //alert("Anda berada di luar jangkauan sekolah. Tidak dapat melakukan absensi.");
+                                return;
                             }
+
+                            // Waktu sesuai, lanjut cek jarak
+                            cekJarakDanLanjut(lokasi, absen_masuk, absen_pulang);
                         },
-                        error: function () {
-                            alert("Terjadi kesalahan saat memeriksa jarak lokasi.");
+                        error: function() {
+                            alert("Terjadi kesalahan saat memeriksa waktu presensi.");
                         }
                     });
                 },
-                error: function () {
+                error: function() {
                     alert("Terjadi kesalahan saat mengambil data absensi.");
                 }
             });
         });
 
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             const token = new URLSearchParams(window.location.search).get('token');
             if (!token) return;
 
@@ -236,9 +275,12 @@
             $.ajax({
                 type: 'POST',
                 url: '/presensi/store',
-                data: { _token: "{{ csrf_token() }}", token: token },
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    token: token
+                },
                 cache: false,
-                success: function (respond) {
+                success: function(respond) {
                     var status = respond.split("|");
                     if (status[0] == "success") {
                         if (status[2] == "in") {
@@ -252,9 +294,16 @@
                             icon: 'success'
                         });
                         setTimeout(() => location.href = '/dashboard', 15000);
+                    } else {
+                        // Pesan penolakan dari server (waktu, radius, sudah absen, dll)
+                        Swal.fire({
+                            title: 'Gagal!',
+                            text: status[1],
+                            icon: 'error'
+                        });
                     }
                 },
-                error: function () {
+                error: function() {
                     Swal.fire({
                         title: 'Error!',
                         text: 'Terjadi kesalahan saat mengirim data.',
@@ -263,6 +312,5 @@
                 }
             });
         });
-
     </script>
 @endpush

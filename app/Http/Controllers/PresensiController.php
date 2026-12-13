@@ -86,6 +86,71 @@ class PresensiController extends Controller
 
 
 
+    private function validasiWaktu(string $jenis, string $sekarang): ?array
+    {
+        // Jenis lain ditangani oleh percabangan else di store()
+        if (!in_array($jenis, ['masuk', 'pulang'], true)) {
+            return null;
+        }
+
+        $jamSekolah = DB::table('jamsekolah')->first(); // sesuaikan dengan nama tabel jam sekolah Anda
+
+        if (!$jamSekolah) {
+            return [
+                'judul' => 'Jam Sekolah Belum Diatur',
+                'pesan' => 'Jam sekolah belum dikonfigurasi. Silakan hubungi guru.',
+            ];
+        }
+
+        // Kolom time bisa berformat HH:MM:SS, dipotong jadi HH:MM agar mudah dibandingkan
+        $potong = fn($waktu) => $waktu ? substr($waktu, 0, 5) : null;
+
+        if ($jenis === 'masuk') {
+            $buka = $potong($jamSekolah->mulai_jam_masuk);
+            $tutup = $potong($jamSekolah->batas_jam_masuk);
+        } else {
+            $buka = $potong($jamSekolah->jam_pulang);
+            $tutup = $potong($jamSekolah->batas_jam_pulang);
+        }
+
+        if ($buka && $sekarang < $buka) {
+            return [
+                'judul' => 'Belum Waktunya!',
+                'pesan' => "Absen {$jenis} baru dibuka pukul {$buka}.",
+            ];
+        }
+
+        if ($tutup && $sekarang > $tutup) {
+            return [
+                'judul' => 'Waktu Absen Habis!',
+                'pesan' => "Batas absen {$jenis} adalah pukul {$tutup}.",
+            ];
+        }
+
+        return null; // waktu sesuai
+    }
+
+
+
+
+
+    public function cekWaktu(Request $request)
+    {
+        $jenis = $request->validate([
+            'jenis' => 'required|in:masuk,pulang',
+        ])['jenis'];
+
+        $ditolak = $this->validasiWaktu($jenis, date('H:i'));
+
+        if ($ditolak) {
+            return response()->json(['status' => 'ditolak'] + $ditolak);
+        }
+
+        return response()->json(['status' => 'diizinkan']);
+    }
+
+
+
     public function store(Request $request)
     {
         $face = FaceTokenController::consume($request->input('token'));
@@ -109,6 +174,14 @@ class PresensiController extends Controller
         $jam = date("H:i:s");
         //$jam = date("07:28:15");
         //$jam = date("15:31:15");
+
+        // TAMBAHAN: cek waktu presensi sesuai konfigurasi jam sekolah
+        $waktuDitolak = $this->validasiWaktu($absen, substr($jam, 0, 5));
+        if ($waktuDitolak) {
+            $kode = $absen === 'pulang' ? 'out' : 'in';
+            return response("error|{$waktuDitolak['pesan']}|{$kode}");
+        }
+
         $lok_kantor = DB::table('konfigurasi_lokasi')->where('id', 1)->first();
         $radius_sekolah = DB::table('konfigurasi_lokasi')->where('id', 1)->value('radius');
         //dd($radius_sekolah);
