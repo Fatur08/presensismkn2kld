@@ -14,8 +14,10 @@ class DashboardController extends Controller
     public function index()
     {
         $hariini = date("Y-m-d");
-        $bulanini = date("m") * 1;
-        $tahunini = date("Y");
+        //$bulanini = date("m") * 1;
+        //$tahunini = date("Y");
+        $bulanini = 5;      // sementara untuk tes
+        $tahunini = 2026;   // sementara untuk tes
 
         $nisn = str_pad((string) Auth::guard('murid')->user()->nisn, 10, '0', STR_PAD_LEFT);
 
