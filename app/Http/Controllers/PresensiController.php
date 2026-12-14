@@ -939,204 +939,121 @@ class PresensiController extends Controller
 
     public function cetakrekapbulan(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | 1. Ambil Pengaturan Jam Sekolah
-        |--------------------------------------------------------------------------
-        */
-
-        $jamMasuk = DB::table('jamsekolah')
-            ->where('id', 1)
-            ->value('jam_masuk') ?? '07:00:00';
-
-        $jamPulangAsli = DB::table('jamsekolah')
-            ->where('id', 1)
-            ->value('jam_pulang') ?? '16:00:00';
-
-        // Toleransi pulang 5 menit
-        $jamPulangBatas = Carbon::parse($jamPulangAsli)
-            ->addMinutes(5)
-            ->format('H:i:s');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 2. Ambil Parameter Filter
-        |--------------------------------------------------------------------------
-        */
-
         $jurusan = $request->kode_jurusan;
         $kelas = $request->kelas;
-        $bulan = $request->bulan;
-        $tahun = $request->tahun;
+        $bulan = (int) $request->bulan;
+        $tahun = (int) $request->tahun;
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | 3. Ambil Nama Jurusan
-        |--------------------------------------------------------------------------
-        */
-
-        $jurusanData = DB::table('jurusan')
+        $nama_jurusan = DB::table('jurusan')
             ->where('kode_jurusan', $jurusan)
-            ->first();
+            ->value('nama_jurusan') ?? '-';
 
-        $nama_jurusan = $jurusanData
-            ? $jurusanData->nama_jurusan
-            : '-';
+        $namabulan = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
+        $awal = Carbon::create($tahun, $bulan, 1)->startOfMonth();
+        $akhir = $awal->copy()->endOfMonth();
+        $jumlahHari = $awal->daysInMonth;
 
-        /*
-        |--------------------------------------------------------------------------
-        | 4. Nama-Nama Bulan
-        |--------------------------------------------------------------------------
-        */
-
-        $namabulan = [
-            '',
-            'Januari',
-            'Februari',
-            'Maret',
-            'April',
-            'Mei',
-            'Juni',
-            'Juli',
-            'Agustus',
-            'September',
-            'Oktober',
-            'November',
-            'Desember'
-        ];
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 5. Buat Kolom Rekap Harian
-        |--------------------------------------------------------------------------
-        |
-        | Blade tetap mendapatkan:
-        |
-        | $d->tgl_1
-        | $d->tgl_2
-        | ...
-        | $d->tgl_31
-        |
-        | Perbedaannya:
-        |
-        | jam_out NULL tidak lagi diubah menjadi 00:00:00.
-        |
-        | Contoh:
-        |
-        | jam_in  = 07:11
-        | jam_out = NULL
-        |
-        | hasil:
-        |
-        | 07:11-
-        |
-        | Dengan begitu Blade dapat mengenali:
-        | "ada jam masuk tetapi belum ada jam pulang"
-        | sebagai BOLOS.
-        |
-        */
-
-        $kolomTanggal = [];
-
-        for ($hari = 1; $hari <= 31; $hari++) {
-
-            $kolomTanggal[] = "
-            MAX(
-                IF(
-                    DAY(presensi.tgl_presensi) = {$hari},
-                    CONCAT(
-                        presensi.jam_in,
-                        '-',
-                        COALESCE(presensi.jam_out, '')
-                    ),
-                    ''
-                )
-            ) AS tgl_{$hari}
-        ";
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 6. Query Rekap Siswa
-        |--------------------------------------------------------------------------
-        */
-
-        $rekap = DB::table('murid')
-
-            ->leftJoin('presensi', function ($join) use ($bulan, $tahun) {
-
-                $join->on(
-                    'presensi.nisn',
-                    '=',
-                    'murid.nisn'
-                )
-
-                    ->whereMonth(
-                        'presensi.tgl_presensi',
-                        $bulan
-                    )
-
-                    ->whereYear(
-                        'presensi.tgl_presensi',
-                        $tahun
-                    );
-            })
-
-            ->select(
-                'murid.nisn',
-                'murid.nama_lengkap',
-                'murid.jenis_kelamin'
-            )
-
-            ->selectRaw(
-                implode(',', $kolomTanggal)
-            )
-
-            ->where(
-                'murid.kode_jurusan',
-                $jurusan
-            )
-
-            ->where(
-                'murid.kelas',
-                $kelas
-            )
-
-            ->groupBy(
-                'murid.nisn',
-                'murid.nama_lengkap',
-                'murid.jenis_kelamin'
-            )
-
+        $murid = DB::table('murid')
+            ->where('kode_jurusan', $jurusan)
+            ->where('kelas', $kelas)
+            ->orderBy('nama_lengkap')
+            ->select('nisn', 'nama_lengkap', 'jenis_kelamin')
             ->get();
 
+        $daftarNisn = $murid->pluck('nisn');
 
-        /*
-        |--------------------------------------------------------------------------
-        | 7. Kirim Data ke Halaman Cetak
-        |--------------------------------------------------------------------------
-        */
+        $presensi = DB::table('presensi')
+            ->whereIn('nisn', $daftarNisn)
+            ->whereBetween('tgl_presensi', [$awal->toDateString(), $akhir->toDateString()])
+            ->get()
+            ->groupBy('nisn')
+            ->map(fn($rows) => $rows->keyBy('tgl_presensi'));
 
-        return view(
-            'presensi.cetakrekapbulan',
-            compact(
-                'jurusan',
-                'nama_jurusan',
-                'kelas',
-                'bulan',
-                'tahun',
-                'namabulan',
-                'rekap',
-                'jamMasuk',
-                'jamPulangAsli',
-                'jamPulangBatas'
-            )
-        );
+        $izin = DB::table('pengajuan_izin')
+            ->whereIn('nisn', $daftarNisn)
+            ->where('status_approved', 1)
+            ->whereBetween('tgl_izin', [$awal->toDateString(), $akhir->toDateString()])
+            ->get()
+            ->groupBy('nisn')
+            ->map(fn($rows) => $rows->keyBy('tgl_izin'));
+
+        $libur = DB::table('libur_sekolah')
+            ->whereBetween('tanggal', [$awal->toDateString(), $akhir->toDateString()])
+            ->pluck('tanggal')
+            ->flip();
+
+        $hariini = date('Y-m-d');
+        $sudahTutup = Presensi::sudahTutup();
+
+        $rekap = [];
+
+        foreach ($murid as $m) {
+            $pm = $presensi->get($m->nisn, collect());
+            $im = $izin->get($m->nisn, collect());
+
+            $hari = [];
+            $total = ['hadir' => 0, 'terlambat' => 0, 'alfa' => 0, 'izin' => 0, 'sakit' => 0, 'bolos' => 0];
+
+            for ($i = 1; $i <= $jumlahHari; $i++) {
+                $tgl = Carbon::create($tahun, $bulan, $i);
+                $t = $tgl->toDateString();
+                $p = $pm->get($t);
+                $iz = $im->get($t);
+
+                $selesai = $t < $hariini || ($t == $hariini && $sudahTutup);
+                $status = '';
+
+                if ($tgl->isSunday()) {
+                    $status = 'minggu';
+                } elseif ($libur->has($t)) {
+                    $status = 'libur';
+                } elseif ($iz && $iz->status == 'i') {
+                    $status = 'izin';
+                    $total['izin']++;
+                } elseif ($iz && $iz->status == 's') {
+                    $status = 'sakit';
+                    $total['sakit']++;
+                } elseif ($p && $p->jam_in && $p->jam_out) {
+                    $total['hadir']++;
+                    if ($p->status === 'terlambat') {
+                        $status = 'terlambat';
+                        $total['terlambat']++;
+                    } else {
+                        $status = 'hadir';
+                    }
+                } elseif ($p && $p->jam_in) {
+                    // Sudah masuk, belum pulang: bolos hanya jika hari sudah selesai
+                    if ($selesai) {
+                        $status = 'bolos';
+                        $total['bolos']++;
+                    }
+                } elseif ($selesai) {
+                    $status = 'alfa';
+                    $total['alfa']++;
+                }
+
+                $hari[$i] = $status;
+            }
+
+            $rekap[] = (object) [
+                'nisn' => $m->nisn,
+                'nama_lengkap' => $m->nama_lengkap,
+                'jenis_kelamin' => $m->jenis_kelamin,
+                'hari' => $hari,
+                'total' => $total,
+            ];
+        }
+
+        return view('presensi.cetakrekapbulan', compact(
+            'jurusan',
+            'nama_jurusan',
+            'kelas',
+            'bulan',
+            'tahun',
+            'namabulan',
+            'rekap'
+        ));
     }
 
 

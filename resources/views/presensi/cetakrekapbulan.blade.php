@@ -2,7 +2,6 @@
 // require '../vendor/autoload.php';
 use Carbon\Carbon;
 \Carbon\Carbon::setLocale('id');
-$conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u859704623_aplikasi_absen");
 ?>
 
 <!DOCTYPE html>
@@ -136,7 +135,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                     <td style="width: 70%; text-align: center;">
 
-                        <div style="
+                        <div
+                            style="
                             font-family: Arial, Helvetica, sans-serif;
                             font-size: 18px;
                             font-weight: bold;
@@ -146,7 +146,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                             SMK NEGERI 2 KALIANDA
                         </div>
 
-                        <div style="
+                        <div
+                            style="
                             font-family: Arial, Helvetica, sans-serif;
                             font-size: 12px;
                             font-style: italic;
@@ -159,7 +160,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     </td>
 
                     <td style="width: 15%; text-align: center;">
-                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80" alt="">
+                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80"
+                            alt="">
                     </td>
                 </tr>
             </table>
@@ -174,14 +176,16 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
             JUDUL REKAP
             ========================================================== --}}
 
-            <table style="
+            <table
+                style="
                 width: 100%;
                 font-family: Arial, Helvetica, sans-serif;
             ">
 
                 <tr>
                     <td colspan="4" style="text-align: center;">
-                        <div style="
+                        <div
+                            style="
                             font-size: 18px;
                             font-weight: bold;
                         ">
@@ -192,7 +196,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                 </tr>
 
                 <tr>
-                    <td style="
+                    <td
+                        style="
                         width: 8%;
                         font-size: 14px;
                         font-weight: bold;
@@ -200,7 +205,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         Jurusan
                     </td>
 
-                    <td style="
+                    <td
+                        style="
                         width: 2%;
                         font-size: 14px;
                         font-weight: bold;
@@ -209,7 +215,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         :
                     </td>
 
-                    <td style="
+                    <td
+                        style="
                         width: 40%;
                         font-size: 14px;
                         font-weight: bold;
@@ -219,14 +226,16 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                 </tr>
 
                 <tr>
-                    <td style="
+                    <td
+                        style="
                         font-size: 14px;
                         font-weight: bold;
                     ">
                         Kelas
                     </td>
 
-                    <td style="
+                    <td
+                        style="
                         font-size: 14px;
                         font-weight: bold;
                         text-align: center;
@@ -234,7 +243,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         :
                     </td>
 
-                    <td style="
+                    <td
+                        style="
                         font-size: 14px;
                         font-weight: bold;
                     ">
@@ -252,11 +262,7 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
             <table class="tabelpresensi">
 
                 @php
-                    $jumlahHari = cal_days_in_month(
-                        CAL_GREGORIAN,
-                        $bulan,
-                        $tahun
-                    );
+                    $jumlahHari = cal_days_in_month(CAL_GREGORIAN, $bulan, $tahun);
                 @endphp
 
 
@@ -274,7 +280,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         Tanggal
                     </th>
 
-                    <th rowspan="3" style="
+                    <th rowspan="3"
+                        style="
                             vertical-align: top;
                             background-color: green;
                             color: white;
@@ -282,7 +289,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         H<br>A<br>D<br>I<br>R
                     </th>
 
-                    <th rowspan="3" style="
+                    <th rowspan="3"
+                        style="
                             vertical-align: top;
                             background-color: saddlebrown;
                             color: white;
@@ -290,7 +298,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         T<br>E<br>R<br>L<br>A<br>M<br>B<br>A<br>T
                     </th>
 
-                    <th rowspan="3" style="
+                    <th rowspan="3"
+                        style="
                             vertical-align: top;
                             background-color: red;
                             color: white;
@@ -298,7 +307,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         A<br>L<br>F<br>A
                     </th>
 
-                    <th rowspan="3" style="
+                    <th rowspan="3"
+                        style="
                             vertical-align: top;
                             background-color: yellow;
                             color: black;
@@ -306,7 +316,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         I<br>Z<br>I<br>N
                     </th>
 
-                    <th rowspan="3" style="
+                    <th rowspan="3"
+                        style="
                             vertical-align: top;
                             background-color: blue;
                             color: white;
@@ -314,7 +325,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         S<br>A<br>K<br>I<br>T
                     </th>
 
-                    <th rowspan="3" style="
+                    <th rowspan="3"
+                        style="
                             vertical-align: top;
                             background-color: purple;
                             color: white;
@@ -335,14 +347,16 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                 <tr>
 
-                    <th rowspan="2" style="
+                    <th rowspan="2"
+                        style="
                             width: 30px;
                             text-align: center;
                         ">
                         No
                     </th>
 
-                    <th rowspan="2" style="
+                    <th rowspan="2"
+                        style="
                             width: 120px;
                             text-align: center;
                         ">
@@ -354,11 +368,9 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     </th>
 
                     @for ($i = 1; $i <= $jumlahHari; $i++)
-
                         <th>
                             {{ $i }}
                         </th>
-
                     @endfor
 
                 </tr>
@@ -383,13 +395,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     @endphp
 
                     @for ($i = 1; $i <= $jumlahHari; $i++)
-
                         @php
-                            $tanggalHeader = \Carbon\Carbon::create(
-                                $tahun,
-                                $bulan,
-                                $i
-                            );
+                            $tanggalHeader = \Carbon\Carbon::create($tahun, $bulan, $i);
 
                             $hariInggris = $tanggalHeader->format('l');
 
@@ -402,14 +409,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                             }
                         @endphp
 
-                        <th style="
+                        <th
+                            style="
                                                         text-align: center;
                                                         vertical-align: top;
                                                         line-height: 1;
                                                     ">
                             {!! $hurufHari !!}
                         </th>
-
                     @endfor
 
                 </tr>
@@ -423,575 +430,63 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     $no = 1;
                     $total_laki_laki = 0;
                     $total_perempuan = 0;
-
-                    $rekap = $rekap->sortBy('nama_lengkap');
+                    $warna = [
+                        'hadir' => ['green', 'Hadir'],
+                        'terlambat' => ['saddlebrown', 'Hadir - Terlambat'],
+                        'alfa' => ['red', 'Alfa'],
+                        'izin' => ['yellow', 'Izin'],
+                        'sakit' => ['blue', 'Sakit'],
+                        'bolos' => ['purple', 'Bolos'],
+                        'libur' => ['gray', 'Libur'],
+                    ];
                 @endphp
 
-
                 @foreach ($rekap as $d)
-
+                    @php
+                        if ($d->jenis_kelamin === 'Laki-laki') {
+                            $total_laki_laki++;
+                        } else {
+                            $total_perempuan++;
+                        }
+                        $pelanggaran = $d->total['alfa'] + $d->total['bolos'];
+                    @endphp
                     <tr>
-
-                        {{-- NOMOR --}}
-                        <td style="
-                                                        text-align: center;
-                                                        width: 30px;
-                                                    ">
-                            {{ $no++ }}
-                        </td>
-
-
-                        {{-- NISN --}}
-                        <td style="width: 120px;">
-                            {{ $d->nisn }}
-                        </td>
-
-
-                        {{-- NAMA --}}
-                        <td style="
-                                                        width: 180px;
-                                                        white-space: nowrap;
-                                                        overflow: hidden;
-                                                        text-overflow: ellipsis;
-                                                    ">
-
+                        <td style="text-align: center; width: 30px;">{{ $no++ }}</td>
+                        <td style="width: 120px;">{{ $d->nisn }}</td>
+                        <td style="width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             @if ($d->jenis_kelamin === 'Perempuan')
-
-                                <b>
-                                    <i>
-                                        {{ $d->nama_lengkap }}
-                                    </i>
-                                </b>
-
+                                <b><i>{{ $d->nama_lengkap }}</i></b>
                             @else
-
                                 {{ $d->nama_lengkap }}
-
                             @endif
-
                         </td>
-
-
-                        @php
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | TOTAL PER SISWA
-                            |--------------------------------------------------------------------------
-                            */
-
-                            $totalhadir = 0;
-                            $totalterlambat = 0;
-                            $totalalfa = 0;
-                            $totalizin = 0;
-                            $totalsakit = 0;
-                            $totalbolos = 0;
-
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | TOTAL JENIS KELAMIN
-                            |--------------------------------------------------------------------------
-                            */
-
-                            if ($d->jenis_kelamin === 'Laki-laki') {
-
-                                $total_laki_laki++;
-
-                            } else {
-
-                                $total_perempuan++;
-
-                            }
-
-                        @endphp
-
-
-                        {{-- =================================================
-                        PERULANGAN SETIAP TANGGAL
-                        ================================================== --}}
 
                         @for ($i = 1; $i <= $jumlahHari; $i++)
-
-                            @php
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | DATA TANGGAL
-                                |--------------------------------------------------------------------------
-                                */
-
-                                $tgl = 'tgl_' . $i;
-
-                                $dataPresensi = $d->$tgl ?? '';
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | Pecah jam masuk dan jam pulang
-                                |
-                                | Contoh:
-                                |
-                                | 07:11-14:31
-                                | 07:11-
-                                | ''
-                                |--------------------------------------------------------------------------
-                                */
-
-                                if ($dataPresensi !== '') {
-
-                                    $hadir = explode('-', $dataPresensi, 2);
-
-                                    $jam_masuk = $hadir[0] ?? '';
-                                    $jam_pulang = $hadir[1] ?? '';
-
-                                } else {
-
-                                    $jam_masuk = '';
-                                    $jam_pulang = '';
-
-                                }
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | TANGGAL
-                                |--------------------------------------------------------------------------
-                                */
-
-                                $tanggal = \Carbon\Carbon::create(
-                                    $tahun,
-                                    $bulan,
-                                    $i
-                                );
-
-                                $tglCari = $tanggal->format('Y-m-d');
-
-                                $hari = $tanggal->format('l');
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | CEK HARI MINGGU
-                                |--------------------------------------------------------------------------
-                                */
-
-                                $isMinggu = ($hari === 'Sunday');
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | CEK LIBUR SEKOLAH
-                                |--------------------------------------------------------------------------
-                                */
-
-                                $isLibur = false;
-
-                                if (!$conn->connect_error) {
-
-                                    $sqlLibur = "
-                                                                                                                                                                                                                SELECT COUNT(*) AS total
-                                                                                                                                                                                                                FROM libur_sekolah
-                                                                                                                                                                                                                WHERE tanggal = '$tglCari'
-                                                                                                                                                                                                            ";
-
-                                    $resultLibur = $conn->query($sqlLibur);
-
-                                    if (
-                                        $resultLibur &&
-                                        $rowLibur = $resultLibur->fetch_assoc()
-                                    ) {
-
-                                        $isLibur = ((int) $rowLibur['total'] > 0);
-
-                                    }
-
-                                }
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | CEK IZIN / SAKIT
-                                |--------------------------------------------------------------------------
-                                */
-
-                                $isIzin = false;
-                                $isSakit = false;
-
-                                if (!$conn->connect_error) {
-
-                                    $nisn = $d->nisn;
-
-                                    $sqlIzinSakit = "
-                                                                                                                                                                                                                SELECT status
-                                                                                                                                                                                                                FROM pengajuan_izin
-                                                                                                                                                                                                                WHERE nisn = '$nisn'
-                                                                                                                                                                                                                AND status_approved = 1
-                                                                                                                                                                                                                AND tgl_izin = '$tglCari'
-                                                                                                                                                                                                            ";
-
-                                    $resultIzinSakit = $conn->query($sqlIzinSakit);
-
-                                    if ($resultIzinSakit) {
-
-                                        while (
-                                            $rowIzinSakit =
-                                            $resultIzinSakit->fetch_assoc()
-                                        ) {
-
-                                            if ($rowIzinSakit['status'] === 'i') {
-
-                                                $isIzin = true;
-
-                                                $totalizin++;
-
-                                            } elseif (
-                                                $rowIzinSakit['status'] === 's'
-                                            ) {
-
-                                                $isSakit = true;
-
-                                                $totalsakit++;
-
-                                            }
-
-                                        }
-
-                                    }
-
-                                }
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | STATUS PRESENSI
-                                |--------------------------------------------------------------------------
-                                */
-
-                                $isBolos = false;
-                                $isTerlambat = false;
-                                $isHadir = false;
-                                $isAlfa = false;
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | PRIORITAS STATUS
-                                |--------------------------------------------------------------------------
-                                |
-                                | 1. Minggu
-                                | 2. Libur
-                                | 3. Izin
-                                | 4. Sakit
-                                | 5. Bolos
-                                | 6. Hadir
-                                | 7. Alfa
-                                |
-                                */
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | BOLOS
-                                |--------------------------------------------------------------------------
-                                |
-                                | Sudah absen masuk
-                                | tetapi belum absen pulang.
-                                |
-                                | Contoh:
-                                |
-                                | 07:11-
-                                |
-                                */
-
-                                if (
-                                    !empty($jam_masuk) &&
-                                    empty($jam_pulang) &&
-                                    !$isIzin &&
-                                    !$isSakit &&
-                                    !$isLibur &&
-                                    !$isMinggu
-                                ) {
-
-                                    $isBolos = true;
-
-                                    $totalbolos++;
-
-                                }
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | HADIR
-                                |--------------------------------------------------------------------------
-                                |
-                                | Kalau ada jam masuk DAN jam pulang,
-                                | maka dihitung HADIR.
-                                |
-                                | Terlambat tetap termasuk HADIR.
-                                |
-                                */ elseif (
-                                    !empty($jam_masuk) &&
-                                    !empty($jam_pulang) &&
-                                    !$isIzin &&
-                                    !$isSakit &&
-                                    !$isLibur &&
-                                    !$isMinggu
-                                ) {
-
-                                    $isHadir = true;
-
-                                    $totalhadir++;
-
-
-                                    /*
-                                    |--------------------------------------------------------------------------
-                                    | TERLAMBAT
-                                    |--------------------------------------------------------------------------
-                                    */
-
-                                    if ($jam_masuk > $jamMasuk) {
-
-                                        $isTerlambat = true;
-
-                                        $totalterlambat++;
-
-                                    }
-
-                                }
-
-
-                                /*
-                                |--------------------------------------------------------------------------
-                                | ALFA
-                                |--------------------------------------------------------------------------
-                                |
-                                | Tidak ada jam masuk
-                                | dan tidak ada status izin/sakit/libur.
-                                |
-                                */ elseif (
-                                    empty($jam_masuk) &&
-                                    !$isIzin &&
-                                    !$isSakit &&
-                                    !$isLibur &&
-                                    !$isMinggu
-                                ) {
-
-                                    $isAlfa = true;
-
-                                    $totalalfa++;
-
-                                }
-
-                            @endphp
-
-
-                            {{-- =================================================
-                            KOTAK STATUS HARIAN
-                            ================================================== --}}
-
+                            @php $st = $d->hari[$i] ?? ''; @endphp
                             <td style="text-align: center;">
-
-                                {{-- MINGGU --}}
-                                @if ($isMinggu)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: white;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Minggu"></div>
-
-
-                                    {{-- LIBUR --}}
-                                @elseif ($isLibur)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: gray;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Libur"></div>
-
-
-                                    {{-- IZIN + SAKIT --}}
-                                @elseif ($isIzin && $isSakit)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: yellow;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Izin"></div>
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: blue;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Sakit"></div>
-
-
-                                    {{-- IZIN --}}
-                                @elseif ($isIzin)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: yellow;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Izin"></div>
-
-
-                                    {{-- SAKIT --}}
-                                @elseif ($isSakit)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: blue;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Sakit"></div>
-
-
-                                    {{-- BOLOS --}}
-                                @elseif ($isBolos)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: purple;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Bolos"></div>
-
-
-                                    {{-- HADIR TERLAMBAT --}}
-                                @elseif ($isTerlambat)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: saddlebrown;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Hadir - Terlambat"></div>
-
-
-                                    {{-- HADIR --}}
-                                @elseif ($isHadir)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: green;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Hadir"></div>
-
-
-                                    {{-- ALFA --}}
-                                @elseif ($isAlfa)
-
-                                    <div style="
-                                                                                                                            width: 10px;
-                                                                                                                            height: 10px;
-                                                                                                                            background-color: red;
-                                                                                                                            margin: auto;
-                                                                                                                        "
-                                        title="Alfa"></div>
-
-
+                                @if (isset($warna[$st]))
+                                    <div style="width: 10px; height: 10px; background-color: {{ $warna[$st][0] }}; margin: auto;"
+                                        title="{{ $warna[$st][1] }}"></div>
                                 @endif
-
                             </td>
-
                         @endfor
 
-
-                        {{-- =================================================
-                        TOTAL HADIR
-                        ================================================== --}}
-
+                        <td style="text-align: center;">{{ $d->total['hadir'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['terlambat'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['alfa'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['izin'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['sakit'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['bolos'] }}</td>
                         <td style="text-align: center;">
-                            {{ $totalhadir }}
-                        </td>
-
-
-                        {{-- =================================================
-                        TOTAL TERLAMBAT
-                        ================================================== --}}
-
-                        <td style="text-align: center;">
-                            {{ $totalterlambat }}
-                        </td>
-
-
-                        {{-- =================================================
-                        TOTAL ALFA
-                        ================================================== --}}
-
-                        <td style="text-align: center;">
-                            {{ $totalalfa }}
-                        </td>
-
-
-                        {{-- =================================================
-                        TOTAL IZIN
-                        ================================================== --}}
-
-                        <td style="text-align: center;">
-                            {{ $totalizin }}
-                        </td>
-
-
-                        {{-- =================================================
-                        TOTAL SAKIT
-                        ================================================== --}}
-
-                        <td style="text-align: center;">
-                            {{ $totalsakit }}
-                        </td>
-
-
-                        {{-- =================================================
-                        TOTAL BOLOS
-                        ================================================== --}}
-
-                        <td style="text-align: center;">
-                            {{ $totalbolos }}
-                        </td>
-
-
-                        {{-- =================================================
-                        KETERANGAN
-                        ================================================== --}}
-
-                        <td style="text-align: center;">
-
-                            @if ($totalalfa >= 24)
-
+                            @if ($pelanggaran >= 24)
                                 P3
-
-                            @elseif ($totalalfa >= 16)
-
+                            @elseif ($pelanggaran >= 16)
                                 P2
-
-                            @elseif ($totalalfa >= 8)
-
+                            @elseif ($pelanggaran >= 8)
                                 P1
-
                             @endif
-
                         </td>
-
                     </tr>
-
                 @endforeach
 
             </table>
@@ -1001,7 +496,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
             KETERANGAN WARNA
             ========================================================== --}}
 
-            <table width="100%" style="
+            <table width="100%"
+                style="
                     margin-top: 20px;
                     font-family: Arial, Helvetica, sans-serif;
                     font-size: 12px;
@@ -1009,7 +505,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                 <tr>
 
-                    <td style="
+                    <td
+                        style="
                         width: 40%;
                         vertical-align: top;
                     ">
@@ -1018,7 +515,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                         <br><br>
 
-                        <table style="
+                        <table
+                            style="
                             font-family: Arial, Helvetica, sans-serif;
                             font-size: 10px;
                         ">
@@ -1027,12 +525,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                                 {{-- HADIR --}}
                                 <td>
-                                    <div style="
+                                    <div
+                                        style="
                                         width: 12px;
                                         height: 12px;
                                         background-color: green;
                                         display: inline-block;
-                                    "></div>
+                                    ">
+                                    </div>
                                 </td>
 
                                 <td style="padding-right: 5px;">
@@ -1042,12 +542,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                                 {{-- TERLAMBAT --}}
                                 <td>
-                                    <div style="
+                                    <div
+                                        style="
                                         width: 12px;
                                         height: 12px;
                                         background-color: saddlebrown;
                                         display: inline-block;
-                                    "></div>
+                                    ">
+                                    </div>
                                 </td>
 
                                 <td style="padding-right: 5px;">
@@ -1057,12 +559,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                                 {{-- ALFA --}}
                                 <td>
-                                    <div style="
+                                    <div
+                                        style="
                                         width: 12px;
                                         height: 12px;
                                         background-color: red;
                                         display: inline-block;
-                                    "></div>
+                                    ">
+                                    </div>
                                 </td>
 
                                 <td style="padding-right: 5px;">
@@ -1072,12 +576,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                                 {{-- IZIN --}}
                                 <td>
-                                    <div style="
+                                    <div
+                                        style="
                                         width: 12px;
                                         height: 12px;
                                         background-color: yellow;
                                         display: inline-block;
-                                    "></div>
+                                    ">
+                                    </div>
                                 </td>
 
                                 <td style="padding-right: 5px;">
@@ -1087,12 +593,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                                 {{-- SAKIT --}}
                                 <td>
-                                    <div style="
+                                    <div
+                                        style="
                                         width: 12px;
                                         height: 12px;
                                         background-color: blue;
                                         display: inline-block;
-                                    "></div>
+                                    ">
+                                    </div>
                                 </td>
 
                                 <td style="padding-right: 5px;">
@@ -1102,12 +610,14 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                                 {{-- BOLOS --}}
                                 <td>
-                                    <div style="
+                                    <div
+                                        style="
                                         width: 12px;
                                         height: 12px;
                                         background-color: purple;
                                         display: inline-block;
-                                    "></div>
+                                    ">
+                                    </div>
                                 </td>
 
                                 <td style="padding-right: 5px;">
@@ -1130,14 +640,16 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                             <tr>
 
-                                <td style="
+                                <td
+                                    style="
                                     width: 30%;
                                     font-size: 11px;
                                 ">
                                     Laki-laki
                                 </td>
 
-                                <td style="
+                                <td
+                                    style="
                                     width: 5%;
                                     text-align: center;
                                     font-size: 11px;
@@ -1158,7 +670,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                                     Perempuan
                                 </td>
 
-                                <td style="
+                                <td
+                                    style="
                                     text-align: center;
                                     font-size: 11px;
                                 ">
@@ -1178,7 +691,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                                     Jumlah
                                 </td>
 
-                                <td style="
+                                <td
+                                    style="
                                     text-align: center;
                                     font-size: 11px;
                                 ">
@@ -1200,7 +714,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     KEPALA SEKOLAH
                     ====================================================== --}}
 
-                    <td style="
+                    <td
+                        style="
                         width: 30%;
                         text-align: justify;
                         vertical-align: top;
@@ -1235,7 +750,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     PETUGAS ABSENSI
                     ====================================================== --}}
 
-                    <td style="
+                    <td
+                        style="
                         width: 30%;
                         text-align: justify;
                         vertical-align: top;
@@ -1268,7 +784,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
 
                     <td style="text-align: left;">
 
-                        <img src="{{ asset('assets/img/logo-KAN.png') }}" width="65" height="30" alt="">
+                        <img src="{{ asset('assets/img/logo-KAN.png') }}" width="65" height="30"
+                            alt="">
 
                     </td>
 
