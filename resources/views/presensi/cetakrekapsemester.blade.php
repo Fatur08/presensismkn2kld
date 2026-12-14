@@ -293,7 +293,7 @@ use Carbon\Carbon;
                     </td>
                     <td
                         style="width: 30%; text-align: justify; vertical-align: top; padding: 0px 5px 5px 20px; font-family: 'Times New Roman', Times, serif; font-size: 12px;">
-                        Kepala Sekolah Se<br>
+                        Kepala Sekolah <br>
                         SMK Negeri 2 Kalianda,<br><br><br><br><br><br><br>
                         <u><b>NYOMAN MISTER, M.Pd</b></u><br>
                         Pembina<br>
