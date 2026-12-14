@@ -10,6 +10,11 @@
 
 @section('content')
     <style>
+        /* Ruang kosong di bawah form agar tombol Update tidak tertutup menu navigasi bawah */
+        .edit-profile-form {
+            padding-bottom: 120px;
+        }
+
         .locked-field {
             position: relative;
         }
@@ -57,7 +62,8 @@
             @endif
         </div>
     </div>
-    <form action="/presensi/{{ $murid->nisn }}/updateprofile" method="POST" enctype="multipart/form-data">
+    <form action="/presensi/{{ $murid->nisn }}/updateprofile" method="POST" enctype="multipart/form-data"
+        class="edit-profile-form">
         @csrf
         <div class="col">
             <div class="form-group boxed">
