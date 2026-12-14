@@ -2,7 +2,7 @@
 // require '../vendor/autoload.php';
 use Carbon\Carbon;
 \Carbon\Carbon::setLocale('id');
-$conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u859704623_aplikasi_absen");
+$conn = new mysqli('localhost', 'u859704623_fatur8', 'Presensismkn2kld123*', 'u859704623_aplikasi_absen');
 ?>
 
 <!DOCTYPE html>
@@ -133,7 +133,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         </div>
                     </td>
                     <td style="width: 15%; text-align: center;">
-                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80" alt="">
+                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80"
+                            alt="">
                     </td>
                 </tr>
             </table>
@@ -146,7 +147,7 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     <td colspan="4" style="text-align: center;">
                         <div style="font-size: 18px; font-weight: bold;">
                             REKAPITULASI ABSEN SISWA SATU TAHUN<br>
-                            TAHUN PELAJARAN {{ $tahun - 1 }}/{{$tahun}}<br>
+                            TAHUN PELAJARAN {{ $tahun - 1 }}/{{ $tahun }}<br>
                         </div>
                     </td>
                 </tr>
@@ -168,7 +169,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     <th colspan="10">SEMESTER</th>
                     <th rowspan="3" style="vertical-align: top; background-color: green; color: white;">
                         H<br>A<br>D<br>I<br>R</th>
-                    <th rowspan="3" style="vertical-align: top; background-color: red; color: white;">A<br>L<br>F<br>A
+                    <th rowspan="3" style="vertical-align: top; background-color: red; color: white;">
+                        A<br>L<br>F<br>A
                     </th>
                     <th rowspan="3" style="vertical-align: top; background-color: yellow; color: black;">
                         I<br>Z<br>I<br>N</th>
@@ -203,324 +205,47 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     $no = 1;
                     $total_laki_laki = 0;
                     $total_perempuan = 0;
-                    $rekaptahunan = $rekaptahunan->sortBy('nama_lengkap');
                 @endphp
 
                 @foreach ($rekaptahunan as $d)
-                                <tr>
-                                    <td style='text-align: center; width: 30px;'>{{ $no++ }}</td>
-                                    <td style="width: 60px;">{{ $d->nisn }}</td>
-                                    <td style="width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        @if($d->jenis_kelamin === 'Perempuan')
-                                            <b><i>{{ $d->nama_lengkap }}</i></b>
-                                        @else
-                                            {{ $d->nama_lengkap }}
-                                        @endif
-                                    </td>
-                                    <?php
-                    $totalHadirGenap = 0;
-                    $totalAlfaGenap = 0;
-                    $totalIzinGenap = 0;
-                    $totalSakitGenap = 0;
-                    $totalBolosGenap = 0;
-                    $totalHadirGanjil = 0;
-                    $totalAlfaGanjil = 0;
-                    $totalIzinGanjil = 0;
-                    $totalSakitGanjil = 0;
-                    $totalBolosGanjil = 0;
-                    $semester = 'ganjil';
-                    $bulanSemesterGanjil = [];
-
-                    if ($semester == 'ganjil') {
-                        $bulanSemesterGanjil = [7, 8, 9, 10, 11, 12];
-                    }
-
-                    $rekapBulan = [];
-                    foreach ($bulanSemesterGanjil as $bulan) {
-                        $rekapBulan[$bulan] = [
-                            'hadir' => 0,
-                            'alfa' => 0,
-                            'izin' => 0,
-                            'sakit' => 0,
-                            'bolos' => 0,
-                        ];
-                    }
-
-                    if ($d->jenis_kelamin == 'Laki-laki') {
-                        $total_laki_laki++;
-                    } else {
-                        $total_perempuan++;
-                    }
-
-                    foreach ($bulanSemesterGanjil as $bulan) {
-                        $daysInMonth = Carbon::createFromDate(null, $bulan, 1)->daysInMonth;
-
-                        for ($i = 1; $i <= $daysInMonth; $i++) {
-                            $tgl = "tgl_" . $i;
-                            if (empty($d->$tgl)) {
-                                $hadir = ['', ''];
-                            } else {
-                                $hadir = explode("-", $d->$tgl);
-                            }
-
-                            $tanggalStr = ($tahun - 1) . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-' . str_pad($i, 2, '0', STR_PAD_LEFT);
-                            $tanggal = Carbon::parse($tanggalStr);
-                            $hari = $tanggal->translatedFormat('l');
-
-                            $isLibur = false;
-
-                            if (!$conn->connect_error) {
-                                $sql = "SELECT COUNT(*) as total FROM libur_sekolah WHERE tanggal = '" . $tanggal->format('Y-m-d') . "'";
-                                $result = $conn->query($sql);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    $isLibur = $row['total'] > 0;
-                                }
-                            }
-
-                            $isIzin = false;
-                            $isSakit = false;
-                            if (!$conn->connect_error) {
-                                $nisn = $d->nisn;
-                                $tglCari = $tanggal->format('Y-m-d');
-
-                                $sqlIzinSakit = "SELECT status FROM pengajuan_izin 
-                                                                                         WHERE nisn = '$nisn' 
-                                                                                         AND status_approved = 1 
-                                                                                         AND tgl_izin = '$tglCari'";
-
-                                $result = $conn->query($sqlIzinSakit);
-                                if ($result) {
-                                    while ($row = $result->fetch_assoc()) {
-                                        if ($row['status'] === 'i') {
-                                            $isIzin = true;
-                                            $rekapBulan[$bulan]['izin']++;
-                                        } elseif ($row['status'] === 's') {
-                                            $isSakit = true;
-                                            $rekapBulan[$bulan]['sakit']++;
-                                        }
-                                    }
-                                }
-                            }
-
-                            $isBolos = false;
-                            if (!$conn->connect_error) {
-                                $sqlPresensi = "SELECT jam_in, jam_out FROM presensi 
-                                                                            WHERE nisn = '$nisn' 
-                                                                            AND tgl_presensi = '$tglCari'";
-                                $result = $conn->query($sqlPresensi);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    $jam_in = $row['jam_in'];
-                                    $jam_out = $row['jam_out'];
-                                    if (!empty($jam_in) && (empty($jam_out) || $jam_out > $jamPulangBatas)) {
-                                        $isBolos = true;
-                                    }
-                                }
-                            }
-
-                            if (empty($d->$tgl)) {
-                                $hadir = ['', ''];
-                            } else {
-                                $hadir = explode("-", $d->$tgl);
-                            }
-
-                            $isHadir = false;
-                            if (!$conn->connect_error) {
-                                $sqlPresensi = "SELECT jam_in FROM presensi 
-                                                                                        WHERE nisn = '$nisn' 
-                                                                                        AND tgl_presensi = '$tglCari'";
-                                $result = $conn->query($sqlPresensi);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    if (!empty($row['jam_in'])) {
-                                        $isHadir = true;
-                                    }
-                                }
-                            }
-
-                            if ($isHadir && !$isIzin && !$isSakit && !$isBolos) {
-                                $rekapBulan[$bulan]['hadir']++;
-                            } elseif ($isHadir && !$isIzin && !$isSakit && $isBolos) {
-                                $rekapBulan[$bulan]['bolos']++;
-                            } elseif (($hari != 'Sunday' && $hari != 'Minggu') && !$isLibur && !$isIzin && !$isSakit && !$isHadir) {
-                                $rekapBulan[$bulan]['alfa']++;
-                            }
+                    @php
+                        if ($d->jenis_kelamin == 'Laki-laki') {
+                            $total_laki_laki++;
+                        } else {
+                            $total_perempuan++;
                         }
-                    }
-                                                        ?>
+                        $pelanggaran = $d->tahun['alfa'] + $d->tahun['bolos'];
+                    @endphp
+                    <tr>
+                        <td style="text-align: center; width: 30px;">{{ $no++ }}</td>
+                        <td style="width: 60px;">{{ $d->nisn }}</td>
+                        <td style="width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            @if ($d->jenis_kelamin === 'Perempuan')
+                                <b><i>{{ $d->nama_lengkap }}</i></b>
+                            @else
+                                {{ $d->nama_lengkap }}
+                            @endif
+                        </td>
 
-                                    <?php
-                    foreach ($rekapBulan as $bulan => $rekap) {
-                        $totalHadirGanjil += $rekap['hadir'];
-                        $totalAlfaGanjil += $rekap['alfa'];
-                        $totalIzinGanjil += $rekap['izin'];
-                        $totalSakitGanjil += $rekap['sakit'];
-                        $totalBolosGanjil += $rekap['bolos'];
-                    }
-                                                        ?>
+                        @foreach (['ganjil', 'genap', 'tahun'] as $k)
+                            @php $s = $d->{$k}; @endphp
+                            <td style="text-align: center;">{{ $s['hadir'] }}</td>
+                            <td style="text-align: center;">{{ $s['alfa'] }}</td>
+                            <td style="text-align: center;">{{ $s['izin'] }}</td>
+                            <td style="text-align: center;">{{ $s['sakit'] }}</td>
+                            <td style="text-align: center;">{{ $s['bolos'] }}</td>
+                        @endforeach
 
-                                    <td style='text-align: center;'><?= $totalHadirGanjil ?></td>
-                                    <td style='text-align: center;'><?= $totalAlfaGanjil ?></td>
-                                    <td style='text-align: center;'><?= $totalIzinGanjil ?></td>
-                                    <td style='text-align: center;'><?= $totalSakitGanjil ?></td>
-                                    <td style='text-align: center;'><?= $totalBolosGanjil ?></td>
-
-                                    <?php
-                    $semester = 'genap';
-                    $bulanSemesterGenap = [];
-                    if ($semester == 'genap') {
-                        $bulanSemesterGenap = [1, 2, 3, 4, 5, 6];
-                    }
-
-                    $rekapBulan = [];
-                    foreach ($bulanSemesterGenap as $bulan) {
-                        $rekapBulan[$bulan] = [
-                            'hadir' => 0,
-                            'alfa' => 0,
-                            'izin' => 0,
-                            'sakit' => 0,
-                            'bolos' => 0,
-                        ];
-                    }
-
-                    foreach ($bulanSemesterGenap as $bulan) {
-                        $daysInMonth = Carbon::createFromDate(null, $bulan, 1)->daysInMonth;
-
-                        for ($i = 1; $i <= $daysInMonth; $i++) {
-                            $tgl = "tgl_" . $i;
-                            if (empty($d->$tgl)) {
-                                $hadir = ['', ''];
-                            } else {
-                                $hadir = explode("-", $d->$tgl);
-                            }
-
-                            $tanggalStr = $tahun . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-' . str_pad($i, 2, '0', STR_PAD_LEFT);
-                            $tanggal = Carbon::parse($tanggalStr);
-                            $hari = $tanggal->translatedFormat('l');
-
-                            $isLibur = false;
-
-                            if (!$conn->connect_error) {
-                                $sql = "SELECT COUNT(*) as total FROM libur_sekolah WHERE tanggal = '" . $tanggal->format('Y-m-d') . "'";
-                                $result = $conn->query($sql);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    $isLibur = $row['total'] > 0;
-                                }
-                            }
-
-                            $isIzin = false;
-                            $isSakit = false;
-                            if (!$conn->connect_error) {
-                                $nisn = $d->nisn;
-                                $tglCari = $tanggal->format('Y-m-d');
-
-                                $sqlIzinSakit = "SELECT status FROM pengajuan_izin 
-                                                                                         WHERE nisn = '$nisn' 
-                                                                                         AND status_approved = 1 
-                                                                                         AND tgl_izin = '$tglCari'";
-
-                                $result = $conn->query($sqlIzinSakit);
-                                if ($result) {
-                                    while ($row = $result->fetch_assoc()) {
-                                        if ($row['status'] === 'i') {
-                                            $isIzin = true;
-                                            $rekapBulan[$bulan]['izin']++;
-                                        } elseif ($row['status'] === 's') {
-                                            $isSakit = true;
-                                            $rekapBulan[$bulan]['sakit']++;
-                                        }
-                                    }
-                                }
-                            }
-
-                            $isBolos = false;
-                            if (!$conn->connect_error) {
-                                $sqlPresensi = "SELECT jam_in, jam_out FROM presensi 
-                                                                            WHERE nisn = '$nisn' 
-                                                                            AND tgl_presensi = '$tglCari'";
-                                $result = $conn->query($sqlPresensi);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    $jam_in = $row['jam_in'];
-                                    $jam_out = $row['jam_out'];
-                                    if (!empty($jam_in) && (empty($jam_out) || $jam_out > $jamPulangBatas)) {
-                                        $isBolos = true;
-                                    }
-                                }
-                            }
-
-                            if (empty($d->$tgl)) {
-                                $hadir = ['', ''];
-                            } else {
-                                $hadir = explode("-", $d->$tgl);
-                            }
-
-                            $isHadir = false;
-                            if (!$conn->connect_error) {
-                                $sqlPresensi = "SELECT jam_in FROM presensi 
-                                                                                        WHERE nisn = '$nisn' 
-                                                                                        AND tgl_presensi = '$tglCari'";
-                                $result = $conn->query($sqlPresensi);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    if (!empty($row['jam_in'])) {
-                                        $isHadir = true;
-                                    }
-                                }
-                            }
-
-                            if ($isHadir && !$isIzin && !$isSakit && !$isBolos) {
-                                $rekapBulan[$bulan]['hadir']++;
-                            } elseif ($isHadir && !$isIzin && !$isSakit && $isBolos) {
-                                $rekapBulan[$bulan]['bolos']++;
-                            } elseif (($hari != 'Sunday' && $hari != 'Minggu') && !$isLibur && !$isIzin && !$isSakit && !$isHadir) {
-                                $rekapBulan[$bulan]['alfa']++;
-                            }
-                        }
-                    }
-                                                        ?>
-
-                                    <?php
-                    foreach ($rekapBulan as $bulan => $rekap) {
-                        $totalHadirGenap += $rekap['hadir'];
-                        $totalAlfaGenap += $rekap['alfa'];
-                        $totalIzinGenap += $rekap['izin'];
-                        $totalSakitGenap += $rekap['sakit'];
-                        $totalBolosGenap += $rekap['bolos'];
-                    }
-                                                        ?>
-
-                                    <td style='text-align: center;'><?= $totalHadirGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalAlfaGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalIzinGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalSakitGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalBolosGenap ?></td>
-
-                                    <?php
-                    $totalHadirGanjilGenap = $totalHadirGanjil + $totalHadirGenap;
-                    $totalAlfaGanjilGenap = $totalAlfaGanjil + $totalAlfaGenap;
-                    $totalIzinGanjilGenap = $totalIzinGanjil + $totalIzinGenap;
-                    $totalSakitGanjilGenap = $totalSakitGanjil + $totalSakitGenap;
-                    $totalBolosGanjilGenap = $totalBolosGanjil + $totalBolosGenap;
-
-                    // Predikat pelanggaran dihitung dari Alfa + Bolos digabung,
-                    // supaya bobotnya tetap sama seperti sebelum kolom Bolos dipisah
-                    $totalPelanggaranGanjilGenap = $totalAlfaGanjilGenap + $totalBolosGanjilGenap;
-                                                        ?>
-
-                                    <td style='text-align: center;'><?= $totalHadirGanjilGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalAlfaGanjilGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalIzinGanjilGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalSakitGanjilGenap ?></td>
-                                    <td style='text-align: center;'><?= $totalBolosGanjilGenap ?></td>
-                                    <td style='text-align: center;'>
-                                        @if ($totalPelanggaranGanjilGenap >= 24)
-                                            P3
-                                        @elseif ($totalPelanggaranGanjilGenap >= 16)
-                                            P2
-                                        @elseif ($totalPelanggaranGanjilGenap >= 8)
-                                            P1
-                                        @else
-
-                                        @endif
-                                    </td>
-                                </tr>
+                        <td style="text-align: center;">
+                            @if ($pelanggaran >= 24)
+                                P3
+                            @elseif ($pelanggaran >= 16)
+                                P2
+                            @elseif ($pelanggaran >= 8)
+                                P1
+                            @endif
+                        </td>
+                    </tr>
                 @endforeach
             </table>
 
@@ -576,7 +301,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
             <table style="width: 100%;">
                 <tr>
                     <td style="width: 15%; text-align: center;">
-                        <img src="{{ asset('assets/img/lampung.png') }}" width="75" height="80" alt="">
+                        <img src="{{ asset('assets/img/lampung.png') }}" width="75" height="80"
+                            alt="">
                     </td>
                     <td style="width: 70%; text-align: center;">
                         <div style="font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: bold;">
@@ -590,7 +316,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         </div>
                     </td>
                     <td style="width: 15%; text-align: center;">
-                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80" alt="">
+                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80"
+                            alt="">
                     </td>
                 </tr>
             </table>
@@ -601,7 +328,7 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     <td colspan="4" style="text-align: center;">
                         <div style="font-size: 18px; font-weight: bold;">
                             DIAGRAM PERSENTASE KEHADIRAN MURID<br>
-                            TAHUN PELAJARAN {{ $tahun - 1 }}/{{$tahun}}<br>
+                            TAHUN PELAJARAN {{ $tahun - 1 }}/{{ $tahun }}<br>
                         </div>
                     </td>
                 </tr>
@@ -616,285 +343,6 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     <td style="font-size: 14px; font-weight: bold;">{{ $kelas ?? '...' }}</td>
                 </tr>
             </table>
-            @php
-                $totalHadirGanjilGenap = 0;
-                $totalAlfaGanjilGenap = 0;
-                $totalIzinGanjilGenap = 0;
-                $totalSakitGanjilGenap = 0;
-                $totalBolosGanjilGenap = 0;
-                $totalHadirGanjilGenapFix = 0;
-                $totalAlfaGanjilGenapFix = 0;
-                $totalIzinGanjilGenapFix = 0;
-                $totalSakitGanjilGenapFix = 0;
-                $totalBolosGanjilGenapFix = 0;
-            @endphp
-            @foreach ($rekaptahunan as $d)
-                        <?php
-                $totalHadirGenap = 0;
-                $totalAlfaGenap = 0;
-                $totalIzinGenap = 0;
-                $totalSakitGenap = 0;
-                $totalBolosGenap = 0;
-                $totalHadirGanjil = 0;
-                $totalAlfaGanjil = 0;
-                $totalIzinGanjil = 0;
-                $totalSakitGanjil = 0;
-                $totalBolosGanjil = 0;
-                $semester = 'ganjil';
-                $bulanSemesterGanjil = [];
-                if ($semester == 'ganjil') {
-                    $bulanSemesterGanjil = [7, 8, 9, 10, 11, 12];
-                }
-
-                $rekapBulan = [];
-                foreach ($bulanSemesterGanjil as $bulan) {
-                    $rekapBulan[$bulan] = [
-                        'hadir' => 0,
-                        'alfa' => 0,
-                        'izin' => 0,
-                        'sakit' => 0,
-                        'bolos' => 0,
-                    ];
-                }
-                if ($d->jenis_kelamin == 'Laki-laki') {
-                    $total_laki_laki++;
-                } else {
-                    $total_perempuan++;
-                }
-
-                foreach ($bulanSemesterGanjil as $bulan) {
-                    $daysInMonth = Carbon::createFromDate(null, $bulan, 1)->daysInMonth;
-
-                    for ($i = 1; $i <= $daysInMonth; $i++) {
-                        $tgl = "tgl_" . $i;
-                        if (empty($d->$tgl)) {
-                            $hadir = ['', ''];
-                        } else {
-                            $hadir = explode("-", $d->$tgl);
-                        }
-
-                        $tanggalStr = ($tahun - 1) . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-' . str_pad($i, 2, '0', STR_PAD_LEFT);
-                        $tanggal = Carbon::parse($tanggalStr);
-                        $hari = $tanggal->translatedFormat('l');
-
-                        $isLibur = false;
-
-                        if (!$conn->connect_error) {
-                            $sql = "SELECT COUNT(*) as total FROM libur_sekolah WHERE tanggal = '" . $tanggal->format('Y-m-d') . "'";
-                            $result = $conn->query($sql);
-                            if ($result && $row = $result->fetch_assoc()) {
-                                $isLibur = $row['total'] > 0;
-                            }
-                        }
-
-                        $isIzin = false;
-                        $isSakit = false;
-                        if (!$conn->connect_error) {
-                            $nisn = $d->nisn;
-                            $tglCari = $tanggal->format('Y-m-d');
-
-                            $sqlIzinSakit = "SELECT status FROM pengajuan_izin 
-                                                                             WHERE nisn = '$nisn' 
-                                                                             AND status_approved = 1 
-                                                                             AND tgl_izin = '$tglCari'";
-                            $result = $conn->query($sqlIzinSakit);
-                            if ($result) {
-                                while ($row = $result->fetch_assoc()) {
-                                    if ($row['status'] === 'i') {
-                                        $isIzin = true;
-                                        $rekapBulan[$bulan]['izin']++;
-                                    } elseif ($row['status'] === 's') {
-                                        $isSakit = true;
-                                        $rekapBulan[$bulan]['sakit']++;
-                                    }
-                                }
-                            }
-                        }
-
-                        $isBolos = false;
-                        if (!$conn->connect_error) {
-                            $sqlPresensi = "SELECT jam_in, jam_out FROM presensi 
-                                                                WHERE nisn = '$nisn' 
-                                                                AND tgl_presensi = '$tglCari'";
-                            $result = $conn->query($sqlPresensi);
-                            if ($result && $row = $result->fetch_assoc()) {
-                                $jam_in = $row['jam_in'];
-                                $jam_out = $row['jam_out'];
-                                if (!empty($jam_in) && (empty($jam_out) || $jam_out > $jamPulangBatas)) {
-                                    $isBolos = true;
-                                }
-                            }
-                        }
-
-                        if (empty($d->$tgl)) {
-                            $hadir = ['', ''];
-                        } else {
-                            $hadir = explode("-", $d->$tgl);
-                        }
-
-                        $isHadir = false;
-                        if (!$conn->connect_error) {
-                            $sqlPresensi = "SELECT jam_in FROM presensi 
-                                                                            WHERE nisn = '$nisn' 
-                                                                            AND tgl_presensi = '$tglCari'";
-                            $result = $conn->query($sqlPresensi);
-                            if ($result && $row = $result->fetch_assoc()) {
-                                if (!empty($row['jam_in'])) {
-                                    $isHadir = true;
-                                }
-                            }
-                        }
-                        if ($isHadir && !$isIzin && !$isSakit && !$isBolos) {
-                            $rekapBulan[$bulan]['hadir']++;
-                        } elseif ($isHadir && !$isIzin && !$isSakit && $isBolos) {
-                            $rekapBulan[$bulan]['bolos']++;
-                        } elseif (($hari != 'Sunday' && $hari != 'Minggu') && !$isLibur && !$isIzin && !$isSakit && !$isHadir) {
-                            $rekapBulan[$bulan]['alfa']++;
-                        }
-                    }
-                }
-                                            ?>
-                        <?php
-                foreach ($rekapBulan as $bulan => $rekap) {
-                    $totalHadirGanjil += $rekap['hadir'];
-                    $totalAlfaGanjil += $rekap['alfa'];
-                    $totalIzinGanjil += $rekap['izin'];
-                    $totalSakitGanjil += $rekap['sakit'];
-                    $totalBolosGanjil += $rekap['bolos'];
-                }
-                                            ?>
-                        <?php
-                $semester = 'genap';
-                $bulanSemesterGenap = [];
-                if ($semester == 'genap') {
-                    $bulanSemesterGenap = [1, 2, 3, 4, 5, 6];
-                }
-
-                $rekapBulan = [];
-                foreach ($bulanSemesterGenap as $bulan) {
-                    $rekapBulan[$bulan] = [
-                        'hadir' => 0,
-                        'alfa' => 0,
-                        'izin' => 0,
-                        'sakit' => 0,
-                        'bolos' => 0,
-                    ];
-                }
-
-                foreach ($bulanSemesterGenap as $bulan) {
-                    $daysInMonth = Carbon::createFromDate(null, $bulan, 1)->daysInMonth;
-
-                    for ($i = 1; $i <= $daysInMonth; $i++) {
-                        $tgl = "tgl_" . $i;
-                        if (empty($d->$tgl)) {
-                            $hadir = ['', ''];
-                        } else {
-                            $hadir = explode("-", $d->$tgl);
-                        }
-
-                        $tanggalStr = $tahun . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-' . str_pad($i, 2, '0', STR_PAD_LEFT);
-                        $tanggal = Carbon::parse($tanggalStr);
-                        $hari = $tanggal->translatedFormat('l');
-
-                        $isLibur = false;
-
-                        if (!$conn->connect_error) {
-                            $sql = "SELECT COUNT(*) as total FROM libur_sekolah WHERE tanggal = '" . $tanggal->format('Y-m-d') . "'";
-                            $result = $conn->query($sql);
-                            if ($result && $row = $result->fetch_assoc()) {
-                                $isLibur = $row['total'] > 0;
-                            }
-                        }
-
-                        $isIzin = false;
-                        $isSakit = false;
-                        if (!$conn->connect_error) {
-                            $nisn = $d->nisn;
-                            $tglCari = $tanggal->format('Y-m-d');
-
-                            $sqlIzinSakit = "SELECT status FROM pengajuan_izin 
-                                                                             WHERE nisn = '$nisn' 
-                                                                             AND status_approved = 1 
-                                                                             AND tgl_izin = '$tglCari'";
-                            $result = $conn->query($sqlIzinSakit);
-                            if ($result) {
-                                while ($row = $result->fetch_assoc()) {
-                                    if ($row['status'] === 'i') {
-                                        $isIzin = true;
-                                        $rekapBulan[$bulan]['izin']++;
-                                    } elseif ($row['status'] === 's') {
-                                        $isSakit = true;
-                                        $rekapBulan[$bulan]['sakit']++;
-                                    }
-                                }
-                            }
-                        }
-
-                        $isBolos = false;
-                        if (!$conn->connect_error) {
-                            $sqlPresensi = "SELECT jam_in, jam_out FROM presensi 
-                                                                WHERE nisn = '$nisn' 
-                                                                AND tgl_presensi = '$tglCari'";
-                            $result = $conn->query($sqlPresensi);
-                            if ($result && $row = $result->fetch_assoc()) {
-                                $jam_in = $row['jam_in'];
-                                $jam_out = $row['jam_out'];
-                                if (!empty($jam_in) && (empty($jam_out) || $jam_out > $jamPulangBatas)) {
-                                    $isBolos = true;
-                                }
-                            }
-                        }
-
-                        if (empty($d->$tgl)) {
-                            $hadir = ['', ''];
-                        } else {
-                            $hadir = explode("-", $d->$tgl);
-                        }
-
-                        $isHadir = false;
-                        if (!$conn->connect_error) {
-                            $sqlPresensi = "SELECT jam_in FROM presensi 
-                                                                            WHERE nisn = '$nisn' 
-                                                                            AND tgl_presensi = '$tglCari'";
-                            $result = $conn->query($sqlPresensi);
-                            if ($result && $row = $result->fetch_assoc()) {
-                                if (!empty($row['jam_in'])) {
-                                    $isHadir = true;
-                                }
-                            }
-                        }
-                        if ($isHadir && !$isIzin && !$isSakit && !$isBolos) {
-                            $rekapBulan[$bulan]['hadir']++;
-                        } elseif ($isHadir && !$isIzin && !$isSakit && $isBolos) {
-                            $rekapBulan[$bulan]['bolos']++;
-                        } elseif (($hari != 'Sunday' && $hari != 'Minggu') && !$isLibur && !$isIzin && !$isSakit && !$isHadir) {
-                            $rekapBulan[$bulan]['alfa']++;
-                        }
-                    }
-                }
-                                            ?>
-                        <?php
-                foreach ($rekapBulan as $bulan => $rekap) {
-                    $totalHadirGenap += $rekap['hadir'];
-                    $totalAlfaGenap += $rekap['alfa'];
-                    $totalIzinGenap += $rekap['izin'];
-                    $totalSakitGenap += $rekap['sakit'];
-                    $totalBolosGenap += $rekap['bolos'];
-                }
-                                            ?>
-                        <?php
-                $totalHadirGanjilGenap = $totalHadirGanjil + $totalHadirGenap;
-                $totalAlfaGanjilGenap = $totalAlfaGanjil + $totalAlfaGenap;
-                $totalIzinGanjilGenap = $totalIzinGanjil + $totalIzinGenap;
-                $totalSakitGanjilGenap = $totalSakitGanjil + $totalSakitGenap;
-                $totalBolosGanjilGenap = $totalBolosGanjil + $totalBolosGenap;
-                $totalHadirGanjilGenapFix = $totalHadirGanjilGenapFix + $totalHadirGanjilGenap;
-                $totalAlfaGanjilGenapFix = $totalAlfaGanjilGenapFix + $totalAlfaGanjilGenap;
-                $totalIzinGanjilGenapFix = $totalIzinGanjilGenapFix + $totalIzinGanjilGenap;
-                $totalSakitGanjilGenapFix = $totalSakitGanjilGenapFix + $totalSakitGanjilGenap;
-                $totalBolosGanjilGenapFix = $totalBolosGanjilGenapFix + $totalBolosGanjilGenap;
-                                            ?>
-            @endforeach
             <canvas id="presensiChart"></canvas>
             <script>
                 Chart.register(ChartDataLabels);
@@ -903,11 +351,11 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                     datasets: [{
                         label: 'Jumlah Presensi',
                         data: [
-                                {{ $totalHadirGanjilGenapFix }},
-                                {{ $totalAlfaGanjilGenapFix }},
-                                {{ $totalIzinGanjilGenapFix }},
-                                {{ $totalSakitGanjilGenapFix }},
-                            {{ $totalBolosGanjilGenapFix }}
+                            {{ $grand['hadir'] }},
+                            {{ $grand['alfa'] }},
+                            {{ $grand['izin'] }},
+                            {{ $grand['sakit'] }},
+                            {{ $grand['bolos'] }}
                         ],
                         backgroundColor: [
                             'green',
@@ -951,7 +399,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
             <table style="width: 100%;">
                 <tr>
                     <td style="text-align: left;">
-                        <img src="{{ asset('assets/img/logo-KAN.png') }}" width="65" height="30" alt="">
+                        <img src="{{ asset('assets/img/logo-KAN.png') }}" width="65" height="30"
+                            alt="">
                     </td>
                 </tr>
             </table>

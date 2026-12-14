@@ -709,8 +709,8 @@ class PresensiController extends Controller
             ->first();
 
         // Tahun pelajaran: Ganjil = Juli-Desember (tahun - 1), Genap = Januari-Juni (tahun)
-        $rekapGanjil = $this->hitungRekapPeriode($nisn, $tahun - 1, [7, 8, 9, 10, 11, 12]);
-        $rekapGenap = $this->hitungRekapPeriode($nisn, $tahun, [1, 2, 3, 4, 5, 6]);
+        $rekapGanjil = $this->hitungRekapPeriode([$nisn], $tahun - 1, [7, 8, 9, 10, 11, 12])[$nisn];
+        $rekapGenap = $this->hitungRekapPeriode([$nisn], $tahun, [1, 2, 3, 4, 5, 6])[$nisn];
 
         $totalGanjil = $this->jumlahRekap($rekapGanjil);
         $totalGenap = $this->jumlahRekap($rekapGenap);
@@ -727,23 +727,27 @@ class PresensiController extends Controller
         ));
     }
 
-    private function hitungRekapPeriode(string $nisn, int $tahun, array $bulanList): array
+    private function hitungRekapPeriode($daftarNisn, int $tahun, array $bulanList): array
     {
+        $daftarNisn = collect($daftarNisn)->values();
+
         $awal = Carbon::create($tahun, $bulanList[0], 1)->startOfMonth();
         $akhir = Carbon::create($tahun, end($bulanList), 1)->endOfMonth();
 
         $presensi = DB::table('presensi')
-            ->where('nisn', $nisn)
+            ->whereIn('nisn', $daftarNisn)
             ->whereBetween('tgl_presensi', [$awal->toDateString(), $akhir->toDateString()])
             ->get()
-            ->keyBy('tgl_presensi');
+            ->groupBy('nisn')
+            ->map(fn($rows) => $rows->keyBy('tgl_presensi'));
 
         $izin = DB::table('pengajuan_izin')
-            ->where('nisn', $nisn)
+            ->whereIn('nisn', $daftarNisn)
             ->where('status_approved', 1)
             ->whereBetween('tgl_izin', [$awal->toDateString(), $akhir->toDateString()])
             ->get()
-            ->keyBy('tgl_izin');
+            ->groupBy('nisn')
+            ->map(fn($rows) => $rows->keyBy('tgl_izin'));
 
         $libur = DB::table('libur_sekolah')
             ->whereBetween('tanggal', [$awal->toDateString(), $akhir->toDateString()])
@@ -753,40 +757,51 @@ class PresensiController extends Controller
         $hariini = date('Y-m-d');
         $sudahTutup = Presensi::sudahTutup();
 
-        $rekap = [];
-        foreach ($bulanList as $b) {
-            $rekap[$b] = ['sakit' => 0, 'izin' => 0, 'alfa' => 0, 'bolos' => 0];
-        }
+        $hasil = [];
 
-        $tgl = $awal->copy();
-        while ($tgl <= $akhir) {
-            $t = $tgl->toDateString();
-            $b = $tgl->month;
-            $p = $presensi->get($t);
-            $i = $izin->get($t);
-
-            $selesai = $t < $hariini || ($t == $hariini && $sudahTutup);
-            $hariKerja = !$tgl->isSunday() && !$libur->has($t);
-
-            if ($i && $i->status == 'i') {
-                $rekap[$b]['izin']++;
-            } elseif ($i && $i->status == 's') {
-                $rekap[$b]['sakit']++;
-            } elseif ($selesai && $p && $p->jam_in && !$p->jam_out) {
-                $rekap[$b]['bolos']++;
-            } elseif ($selesai && $hariKerja && !($p && $p->jam_in)) {
-                $rekap[$b]['alfa']++;
+        foreach ($daftarNisn as $nisn) {
+            $rekap = [];
+            foreach ($bulanList as $b) {
+                $rekap[$b] = ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'alfa' => 0, 'bolos' => 0];
             }
 
-            $tgl->addDay();
+            $pm = $presensi->get($nisn, collect());
+            $im = $izin->get($nisn, collect());
+
+            $tgl = $awal->copy();
+            while ($tgl <= $akhir) {
+                $t = $tgl->toDateString();
+                $b = $tgl->month;
+                $p = $pm->get($t);
+                $i = $im->get($t);
+
+                $selesai = $t < $hariini || ($t == $hariini && $sudahTutup);
+                $hariKerja = !$tgl->isSunday() && !$libur->has($t);
+
+                if ($i && $i->status == 'i') {
+                    $rekap[$b]['izin']++;
+                } elseif ($i && $i->status == 's') {
+                    $rekap[$b]['sakit']++;
+                } elseif ($p && $p->jam_in && $p->jam_out) {
+                    $rekap[$b]['hadir']++;
+                } elseif ($selesai && $p && $p->jam_in && !$p->jam_out) {
+                    $rekap[$b]['bolos']++;
+                } elseif ($selesai && $hariKerja && !($p && $p->jam_in)) {
+                    $rekap[$b]['alfa']++;
+                }
+
+                $tgl->addDay();
+            }
+
+            $hasil[$nisn] = $rekap;
         }
 
-        return $rekap;
+        return $hasil;
     }
 
     private function jumlahRekap(array $rekap): array
     {
-        $total = ['sakit' => 0, 'izin' => 0, 'alfa' => 0, 'bolos' => 0];
+        $total = ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'alfa' => 0, 'bolos' => 0];
         foreach ($rekap as $r) {
             foreach ($total as $k => $v) {
                 $total[$k] += $r[$k];
@@ -1263,74 +1278,58 @@ class PresensiController extends Controller
 
     public function cetakrekaptahun(Request $request)
     {
-        $jamMasuk = DB::table('jamsekolah')->where('id', 1)->value('jam_masuk');
-
-        // Jika tidak ada data jam_masuk, gunakan default "07:00"
-        $jamMasuk = $jamMasuk ?? '07:00';
-
-        $jamPulangAsli = DB::table('jamsekolah')->where('id', 1)->value('jam_pulang') ?? '16:00';
-
-        // Tambahkan 5 menit toleransi
-        $jamPulangBatas = Carbon::parse($jamPulangAsli)->addMinutes(5)->format('H:i:s');
-
         $jurusan = $request->kode_jurusan;
-        $jurusanData = DB::table('jurusan')
-            ->where('kode_jurusan', $jurusan)
-            ->first();
-        $nama_jurusan = $jurusanData ? $jurusanData->nama_jurusan : '-';
-
         $kelas = $request->kelas;
-        $tahun = $request->tahun;
-        $namabulan = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        $tahun = (int) $request->tahun;
 
-        $bulanAwal = 1;
-        $bulanAkhir = 12;
+        $nama_jurusan = DB::table('jurusan')
+            ->where('kode_jurusan', $jurusan)
+            ->value('nama_jurusan') ?? '-';
 
-        $rekaptahunan = DB::table('murid')
-            ->leftJoin('presensi', function ($join) use ($bulanAwal, $bulanAkhir, $tahun) {
-                $join->on('presensi.nisn', '=', 'murid.nisn')
-                    ->whereBetween(DB::raw('MONTH(tgl_presensi)'), [$bulanAwal, $bulanAkhir])
-                    ->whereYear('tgl_presensi', $tahun);
-            })
-            ->selectRaw('murid.nisn, nama_lengkap, murid.jenis_kelamin,
-                MAX(IF(DAY(tgl_presensi) = 1,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_1,
-                MAX(IF(DAY(tgl_presensi) = 2,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_2,
-                MAX(IF(DAY(tgl_presensi) = 3,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_3,
-                MAX(IF(DAY(tgl_presensi) = 4,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_4,
-                MAX(IF(DAY(tgl_presensi) = 5,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_5,
-                MAX(IF(DAY(tgl_presensi) = 6,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_6,
-                MAX(IF(DAY(tgl_presensi) = 7,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_7,
-                MAX(IF(DAY(tgl_presensi) = 8,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_8,
-                MAX(IF(DAY(tgl_presensi) = 9,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_9,
-                MAX(IF(DAY(tgl_presensi) = 10,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_10,
-                MAX(IF(DAY(tgl_presensi) = 11,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_11,
-                MAX(IF(DAY(tgl_presensi) = 12,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_12,
-                MAX(IF(DAY(tgl_presensi) = 13,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_13,
-                MAX(IF(DAY(tgl_presensi) = 14,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_14,
-                MAX(IF(DAY(tgl_presensi) = 15,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_15,
-                MAX(IF(DAY(tgl_presensi) = 16,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_16,
-                MAX(IF(DAY(tgl_presensi) = 17,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_17,
-                MAX(IF(DAY(tgl_presensi) = 18,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_18,
-                MAX(IF(DAY(tgl_presensi) = 19,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_19,
-                MAX(IF(DAY(tgl_presensi) = 20,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_20,
-                MAX(IF(DAY(tgl_presensi) = 21,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_21,
-                MAX(IF(DAY(tgl_presensi) = 22,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_22,
-                MAX(IF(DAY(tgl_presensi) = 23,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_23,
-                MAX(IF(DAY(tgl_presensi) = 24,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_24,
-                MAX(IF(DAY(tgl_presensi) = 25,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_25,
-                MAX(IF(DAY(tgl_presensi) = 26,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_26,
-                MAX(IF(DAY(tgl_presensi) = 27,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_27,
-                MAX(IF(DAY(tgl_presensi) = 28,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_28,
-                MAX(IF(DAY(tgl_presensi) = 29,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_29,
-                MAX(IF(DAY(tgl_presensi) = 30,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_30,
-                MAX(IF(DAY(tgl_presensi) = 31,CONCAT(jam_in,"-",IFNULL(jam_out,"00:00:00")),"")) as tgl_31
-            ')
-            ->where('murid.kode_jurusan', $jurusan)
-            ->where('murid.kelas', $kelas)
-            ->groupBy('murid.nisn', 'nama_lengkap', 'murid.jenis_kelamin')
+        $murid = DB::table('murid')
+            ->where('kode_jurusan', $jurusan)
+            ->where('kelas', $kelas)
+            ->orderBy('nama_lengkap')
+            ->select('nisn', 'nama_lengkap', 'jenis_kelamin')
             ->get();
 
-        return view('presensi.cetakrekaptahun', compact('jurusan', 'nama_jurusan', 'kelas', 'tahun', 'namabulan', 'rekaptahunan', 'bulanAwal', 'bulanAkhir', 'jamMasuk', 'jamPulangAsli', 'jamPulangBatas'));
+        $daftarNisn = $murid->pluck('nisn');
+
+        // Tahun pelajaran: Ganjil = Juli-Desember (tahun - 1), Genap = Januari-Juni (tahun)
+        $ganjil = $this->hitungRekapPeriode($daftarNisn, $tahun - 1, [7, 8, 9, 10, 11, 12]);
+        $genap = $this->hitungRekapPeriode($daftarNisn, $tahun, [1, 2, 3, 4, 5, 6]);
+
+        $rekaptahunan = [];
+        $grand = ['hadir' => 0, 'alfa' => 0, 'izin' => 0, 'sakit' => 0, 'bolos' => 0];
+
+        foreach ($murid as $m) {
+            $tg = $this->jumlahRekap($ganjil[$m->nisn]);
+            $te = $this->jumlahRekap($genap[$m->nisn]);
+
+            $tt = [];
+            foreach ($grand as $k => $v) {
+                $tt[$k] = $tg[$k] + $te[$k];
+                $grand[$k] += $tt[$k];
+            }
+
+            $rekaptahunan[] = (object) [
+                'nisn' => $m->nisn,
+                'nama_lengkap' => $m->nama_lengkap,
+                'jenis_kelamin' => $m->jenis_kelamin,
+                'ganjil' => $tg,
+                'genap' => $te,
+                'tahun' => $tt,
+            ];
+        }
+
+        return view('presensi.cetakrekaptahun', compact(
+            'jurusan',
+            'nama_jurusan',
+            'kelas',
+            'tahun',
+            'rekaptahunan',
+            'grand'
+        ));
     }
 
     public function izinsakit(Request $request)
