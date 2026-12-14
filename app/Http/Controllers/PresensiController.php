@@ -865,12 +865,11 @@ class PresensiController extends Controller
 
         $nama_jurusan = $jurusanData ? $jurusanData->nama_jurusan : '-';
 
-        // Ambil jam sekolah
-        $jamMasuk = DB::table('jamsekolah')->where('id', 1)->value('jam_masuk') ?? '07:00';
-        $jamPulangAsli = DB::table('jamsekolah')->where('id', 1)->value('jam_pulang') ?? '16:00';
-        $jamPulangBatas = Carbon::parse($jamPulangAsli)->addMinutes(5)->format('H:i:s');
+        // Hari dianggap selesai jika sudah lewat, atau hari ini setelah batas pulang
+        $hariini = date('Y-m-d');
+        $selesai = $tanggalFix < $hariini || ($tanggalFix == $hariini && Presensi::sudahTutup());
 
-        // Ambil semua murid kelas + jurusan hari ini
+        // Ambil semua murid kelas + jurusan
         $murid = DB::table('murid')
             ->where('kelas', $kelas)
             ->where('kode_jurusan', $jurusan)
@@ -903,7 +902,7 @@ class PresensiController extends Controller
                 'kelas' => $m->kelas,
                 'jam_in' => null,
                 'jam_out' => null,
-                'keterangan' => 'Alfa' // default alfa
+                'keterangan' => $selesai ? 'Alfa' : 'Belum Absen'
             ];
 
             if ($presensi->has($nisn)) {
@@ -912,38 +911,12 @@ class PresensiController extends Controller
                 $item->jam_in = $p->jam_in;
                 $item->jam_out = $p->jam_out;
 
-                // Default status
-                $item->keterangan = 'Alfa';
-
-                // Jika ada jam_in tetapi tidak ada jam_out → BOLOS
                 if (!empty($p->jam_in) && empty($p->jam_out)) {
-                    $item->keterangan = 'Bolos';
-                }
-                // Jika jam_in & jam_out ada → cek HADIR atau TERLAMBAT
-                elseif (!empty($p->jam_in) && !empty($p->jam_out)) {
-
-                    // CEK HADIR
-                    if (
-                        $p->jam_in <= $jamMasuk &&
-                        $p->jam_out >= $jamPulangAsli &&
-                        $p->jam_out <= $jamPulangBatas
-                    ) {
-                        $item->keterangan = 'Hadir';
-                    }
-
-                    // CEK TERLAMBAT
-                    elseif (
-                        $p->jam_in > $jamMasuk &&
-                        $p->jam_out >= $jamPulangAsli &&
-                        $p->jam_out <= $jamPulangBatas
-                    ) {
-                        $item->keterangan = 'Terlambat';
-                    }
-
-                    // Jika jam_out ada tapi tidak sesuai jam pulang → tidak sah
-                    else {
-                        $item->keterangan = 'Bolos';
-                    }
+                    // Sudah masuk, belum pulang
+                    $item->keterangan = $selesai ? 'Bolos' : 'Belum Pulang';
+                } elseif (!empty($p->jam_in) && !empty($p->jam_out)) {
+                    // Status ditentukan saat absen masuk
+                    $item->keterangan = $p->status === 'terlambat' ? 'Terlambat' : 'Hadir';
                 }
             }
 
@@ -967,10 +940,7 @@ class PresensiController extends Controller
             'kelas',
             'jurusan',
             'nama_jurusan',
-            'rekapGabungan',
-            'jamMasuk',
-            'jamPulangAsli',
-            'jamPulangBatas'
+            'rekapGabungan'
         ));
     }
 
