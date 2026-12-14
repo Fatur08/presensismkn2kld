@@ -2,7 +2,6 @@
 // require '../vendor/autoload.php';
 use Carbon\Carbon;
 \Carbon\Carbon::setLocale('id');
-$conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u859704623_aplikasi_absen");
 ?>
 
 <!DOCTYPE html>
@@ -123,7 +122,8 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                         </div>
                     </td>
                     <td style="width: 15%; text-align: center;">
-                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80" alt="">
+                        <img src="{{ asset('assets/img/logo_smkn2.png') }}" width="75" height="80"
+                            alt="">
                     </td>
                 </tr>
             </table>
@@ -173,35 +173,30 @@ $conn = new mysqli("localhost", "u859704623_fatur8", "Presensismkn2kld123*", "u8
                 </tr>
 
                 <?php
-$bulanSemester = [];
-if (strtolower($semester) == 'genap') {
-    $bulanSemester = [
-        1 => 'Januari',
-        2 => 'Februari',
-        3 => 'Maret',
-        4 => 'April',
-        5 => 'Mei',
-        6 => 'Juni'
-    ];
-} else {
-    $bulanSemester = [
-        7 => 'Juli',
-        8 => 'Agustus',
-        9 => 'September',
-        10 => 'Oktober',
-        11 => 'November',
-        12 => 'Desember'
-    ];
-}
-
-// Kolom sub-absen per bulan
-$kategori = [
-    ['label' => 'HADIR', 'bg' => 'green', 'text_color' => 'white'],
-    ['label' => 'ALFA', 'bg' => 'red', 'text_color' => 'white'],
-    ['label' => 'IZIN', 'bg' => 'yellow', 'text_color' => 'black'],
-    ['label' => 'SAKIT', 'bg' => 'blue', 'text_color' => 'white'],
-];
-            ?>
+                $bulanSemester = [];
+                if (strtolower($semester) == 'genap') {
+                    $bulanSemester = [
+                        1 => 'Januari',
+                        2 => 'Februari',
+                        3 => 'Maret',
+                        4 => 'April',
+                        5 => 'Mei',
+                        6 => 'Juni',
+                    ];
+                } else {
+                    $bulanSemester = [
+                        7 => 'Juli',
+                        8 => 'Agustus',
+                        9 => 'September',
+                        10 => 'Oktober',
+                        11 => 'November',
+                        12 => 'Desember',
+                    ];
+                }
+                
+                // Kolom sub-absen per bulan
+                $kategori = [['label' => 'HADIR', 'bg' => 'green', 'text_color' => 'white'], ['label' => 'ALFA', 'bg' => 'red', 'text_color' => 'white'], ['label' => 'IZIN', 'bg' => 'yellow', 'text_color' => 'black'], ['label' => 'SAKIT', 'bg' => 'blue', 'text_color' => 'white']];
+                ?>
                 <tr>
                     <th rowspan="2" style="width: 30px; text-align: center;">No.</th>
                     <th rowspan="2" style="width: 60px; text-align: center;">NISN</th>
@@ -216,10 +211,10 @@ $kategori = [
                     <th
                         style="vertical-align: top; background-color: <?= $kat['bg'] ?>; color: <?= $kat['text_color'] ?>;">
                         <?php
-        // Membuat tulisan vertikal per huruf
-        $huruf = str_split($kat['label']);
-        echo implode('<br>', $huruf);
-                            ?>
+                        // Membuat tulisan vertikal per huruf
+                        $huruf = str_split($kat['label']);
+                        echo implode('<br>', $huruf);
+                        ?>
                     </th>
                     <?php    endforeach; ?>
                     <?php endforeach; ?>
@@ -229,175 +224,48 @@ $kategori = [
                     $no = 1;
                     $total_laki_laki = 0;
                     $total_perempuan = 0;
-                    $rekap = $rekap->sortBy('nama_lengkap');
                 @endphp
 
                 @foreach ($rekap as $d)
-                                <tr>
-                                    <td style='text-align: center; width: 30px;'>{{ $no++ }}</td>
-                                    <td style="width: 60px;">{{ $d->nisn }}</td>
-                                    <td style="width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        @if($d->jenis_kelamin === 'Perempuan')
-                                            <b><i>{{ $d->nama_lengkap }}</i></b>
-                                        @else
-                                            {{ $d->nama_lengkap }}
-                                        @endif
-                                    </td>
-
-                                    <?php
-                    $bulanSemester = [];
-
-                    if ($semester == 'genap') {
-                        $bulanSemester = [1, 2, 3, 4, 5, 6];
-                    } else {
-                        $bulanSemester = [7, 8, 9, 10, 11, 12];
-                    }
-
-                    // Inisialisasi array untuk total tiap bulan
-                    $rekapBulan = [];
-                    foreach ($bulanSemester as $bulan) {
-                        $rekapBulan[$bulan] = [
-                            'hadir' => 0,
-                            'alfa' => 0,
-                            'izin' => 0,
-                            'sakit' => 0,
-                        ];
-                    }
-
-                    // Hitung total laki-laki dan perempuan
-                    if ($d->jenis_kelamin == 'Laki-laki') {
-                        $total_laki_laki++;
-                    } else {
-                        $total_perempuan++;
-                    }
-
-                    // Ambil data dari presensi dan izin/sakit
-                    foreach ($bulanSemester as $bulan) {
-                        $daysInMonth = Carbon::createFromDate(null, $bulan, 1)->daysInMonth;
-
-                        for ($i = 1; $i <= $daysInMonth; $i++) {
-                            $tanggalStr = $tahun . '-' . str_pad($bulan, 2, '0', STR_PAD_LEFT) . '-' . str_pad($i, 2, '0', STR_PAD_LEFT);
-                            $tanggal = Carbon::parse($tanggalStr);
-                            $hari = $tanggal->translatedFormat('l'); // atau 'l' saja untuk bahasa Inggris
-                            $tglField = "tgl_" . $i;
-
-                            $isLibur = false;
-
-                            if (!$conn->connect_error) {
-                                $sql = "SELECT COUNT(*) as total FROM libur_sekolah WHERE tanggal = '" . $tanggal->format('Y-m-d') . "'";
-                                $result = $conn->query($sql);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    $isLibur = $row['total'] > 0;
-                                }
-                            }
-
-                            $isIzin = false;
-                            $isSakit = false;
-                            if (!$conn->connect_error) {
-                                $nisn = $d->nisn;
-                                $tglCari = $tanggal->format('Y-m-d');
-
-                                $sqlIzinSakit = "SELECT status FROM pengajuan_izin 
-                                                                 WHERE nisn = '$nisn' 
-                                                                 AND status_approved = 1 
-                                                                 AND tgl_izin = '$tglCari'";
-
-                                $result = $conn->query($sqlIzinSakit);
-                                if ($result) {
-                                    while ($row = $result->fetch_assoc()) {
-                                        if ($row['status'] === 'i') {
-                                            $isIzin = true;
-                                            $rekapBulan[$bulan]['izin']++;
-                                        } elseif ($row['status'] === 's') {
-                                            $isSakit = true;
-                                            $rekapBulan[$bulan]['sakit']++;
-                                        }
-                                    }
-                                }
-                            }
-
-                            $isBolos = false;
-                            if (!$conn->connect_error) {
-                                $sqlPresensi = "SELECT jam_in, jam_out FROM presensi 
-                                                    WHERE nisn = '$nisn' 
-                                                    AND tgl_presensi = '$tglCari'";
-                                $result = $conn->query($sqlPresensi);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    $jam_in = $row['jam_in'];
-                                    $jam_out = $row['jam_out'];
-                                    if (!empty($jam_in) && (empty($jam_out) || $jam_out > $jamPulangBatas)) {
-                                        $isBolos = true;
-                                        $rekapBulan[$bulan]['alfa']++;
-                                    }
-                                }
-                            }
-
-                            if (empty($d->$tglField)) {
-                                $hadir = ['', ''];
-                            } else {
-                                $hadir = explode("-", $d->$tglField);
-                            }
-
-                            // Hitung hadir, alfa
-                            $isHadir = false;
-                            if (!$conn->connect_error) {
-                                $sqlPresensi = "SELECT jam_in FROM presensi 
-                                                                WHERE nisn = '$nisn' 
-                                                                AND tgl_presensi = '$tglCari'";
-                                $result = $conn->query($sqlPresensi);
-                                if ($result && $row = $result->fetch_assoc()) {
-                                    if (!empty($row['jam_in'])) {
-                                        $isHadir = true;
-                                    }
-                                }
-                            }
-
-                            if ($isHadir && !$isIzin && !$isSakit && !$isBolos) {
-                                $rekapBulan[$bulan]['hadir']++;
-                            } elseif (($hari != 'Sunday' && $hari != 'Minggu') && !$isLibur && !$isIzin && !$isSakit && !$isHadir) {
-                                $rekapBulan[$bulan]['alfa']++;
-                            }
+                    @php
+                        if ($d->jenis_kelamin == 'Laki-laki') {
+                            $total_laki_laki++;
+                        } else {
+                            $total_perempuan++;
                         }
-                    }
-                                ?>
+                    @endphp
+                    <tr>
+                        <td style="text-align: center; width: 30px;">{{ $no++ }}</td>
+                        <td style="width: 60px;">{{ $d->nisn }}</td>
+                        <td style="width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            @if ($d->jenis_kelamin === 'Perempuan')
+                                <b><i>{{ $d->nama_lengkap }}</i></b>
+                            @else
+                                {{ $d->nama_lengkap }}
+                            @endif
+                        </td>
 
-                                    @foreach ($bulanSemester as $bulan)
-                                        <td style='text-align: center;'>{{ $rekapBulan[$bulan]['hadir'] }}</td>
-                                        <td style='text-align: center;'>{{ $rekapBulan[$bulan]['alfa'] }}</td>
-                                        <td style='text-align: center;'>{{ $rekapBulan[$bulan]['izin'] }}</td>
-                                        <td style='text-align: center;'>{{ $rekapBulan[$bulan]['sakit'] }}</td>
-                                    @endforeach
+                        @foreach ($d->bulan as $r)
+                            <td style="text-align: center;">{{ $r['hadir'] }}</td>
+                            <td style="text-align: center;">{{ $r['alfa'] }}</td>
+                            <td style="text-align: center;">{{ $r['izin'] }}</td>
+                            <td style="text-align: center;">{{ $r['sakit'] }}</td>
+                        @endforeach
 
-                                    <?php
-                    $totalHadir = 0;
-                    $totalAlfa = 0;
-                    $totalIzin = 0;
-                    $totalSakit = 0;
-
-                    foreach ($rekapBulan as $bulan => $rekap) {
-                        $totalHadir += $rekap['hadir'];
-                        $totalAlfa += $rekap['alfa'];
-                        $totalIzin += $rekap['izin'];
-                        $totalSakit += $rekap['sakit'];
-                    }
-                                ?>
-
-                                    <td style='text-align: center;'><?= $totalHadir ?></td>
-                                    <td style='text-align: center;'><?= $totalAlfa ?></td>
-                                    <td style='text-align: center;'><?= $totalIzin ?></td>
-                                    <td style='text-align: center;'><?= $totalSakit ?></td>
-                                    <td style='text-align: center;'>
-                                        @if ($totalAlfa >= 24)
-                                            P3
-                                        @elseif ($totalAlfa >= 16)
-                                            P2
-                                        @elseif ($totalAlfa >= 8)
-                                            P1
-                                        @else
-
-                                        @endif
-                                    </td>
-                                </tr>
+                        <td style="text-align: center;">{{ $d->total['hadir'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['alfa'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['izin'] }}</td>
+                        <td style="text-align: center;">{{ $d->total['sakit'] }}</td>
+                        <td style="text-align: center;">
+                            @if ($d->total['alfa'] >= 24)
+                                P3
+                            @elseif ($d->total['alfa'] >= 16)
+                                P2
+                            @elseif ($d->total['alfa'] >= 8)
+                                P1
+                            @endif
+                        </td>
+                    </tr>
                 @endforeach
 
             </table>
