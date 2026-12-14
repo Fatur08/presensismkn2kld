@@ -68,10 +68,11 @@
         <div class="col">
             <div class="form-group boxed">
                 <h4>Nama Lengkap</h4>
-                <div class="input-wrapper">
-                    <input type="text" class="form-control" value="{{ $murid->nama_lengkap }}" name="nama_lengkap"
-                        placeholder="Masukkan Nama Lengkap Baru" autocomplete="off">
+                <div class="input-wrapper locked-field">
+                    <input type="text" class="form-control" value="{{ $murid->nama_lengkap }}" disabled>
+                    <ion-icon name="lock-closed-outline" class="locked-icon"></ion-icon>
                 </div>
+                <small class="locked-note">Tidak dapat diubah</small>
             </div>
             {{-- Data di bawah hanya ditampilkan (tidak bisa diubah murid) dan tidak dikirim ke server --}}
             <div class="form-group boxed">
