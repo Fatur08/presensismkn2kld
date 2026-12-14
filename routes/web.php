@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GambarController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ChartController;
 
 /*
@@ -171,3 +172,14 @@ Route::get('/get-image/{filename}', function ($filename) {
 });
 
 Route::middleware('auth:murid')->post('/presensi/face-token', [FaceTokenController::class, 'issue'])->name('face.token');
+
+
+Route::get('/home', function () {
+    if (Auth::guard('murid')->check()) {
+        return redirect('/dashboard');
+    }
+    if (Auth::guard('user')->check()) {
+        return redirect('/panel/dashboardadmin');
+    }
+    return redirect('/');
+});
