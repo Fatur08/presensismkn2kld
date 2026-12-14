@@ -64,7 +64,7 @@
                 </select>
             </div>
             <div class="form-group boxed">
-                <h4>Nomor HP</h4>
+                <h4>Nomor HP Orang Tua</h4>
                 <div class="input-wrapper">
                     <input type="text" value="{{ $murid->no_hp }}" id="no_hp" name="no_hp" class="form-control"
                         placeholder="Masukkan Nomor HP Baru" inputmode="numeric" pattern="[0-9]+" minlength="10"
