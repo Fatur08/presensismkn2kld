@@ -319,14 +319,8 @@ class PresensiController extends Controller
     {
         $nisn = str_pad((string) Auth::guard('murid')->user()->nisn, 10, '0', STR_PAD_LEFT);
         $nama_lengkap = $request->nama_lengkap;
+        $no_hp = $request->no_hp;
 
-        $kode_jurusan = $request->kode_jurusan;
-        $kelas = $request->kelas;
-
-        $no_hp = $request
-            ->no_hp;
-
-        $password = Hash::make($request->password);
         $murid = DB::table('murid')
             ->where('nisn', $nisn)
             ->first();
@@ -353,23 +347,16 @@ class PresensiController extends Controller
             $foto = $murid->foto;
         }
 
-        if (empty($request->password)) {
-            $data = [
-                'nama_lengkap' => $nama_lengkap,
-                'kelas' => $kelas,
-                'no_hp' => $no_hp,
-                'kode_jurusan' => $kode_jurusan,
-                'foto' => $foto
-            ];
-        } else {
-            $data = [
-                'nama_lengkap' => $nama_lengkap,
-                'kelas' => $kelas,
-                'no_hp' => $no_hp,
-                'kode_jurusan' => $kode_jurusan,
-                'password' => $password,
-                'foto' => $foto
-            ];
+        // Murid hanya boleh mengubah nama lengkap, nomor HP orang tua, password, dan foto.
+        // NISN, kelas, dan jurusan sengaja tidak diambil dari request.
+        $data = [
+            'nama_lengkap' => $nama_lengkap,
+            'no_hp' => $no_hp,
+            'foto' => $foto
+        ];
+
+        if (!empty($request->password)) {
+            $data['password'] = Hash::make($request->password);
         }
 
         $dbUpdate = DB::table('murid')

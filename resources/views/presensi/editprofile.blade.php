@@ -37,31 +37,26 @@
                         placeholder="Masukkan Nama Lengkap Baru" autocomplete="off">
                 </div>
             </div>
+            {{-- Data di bawah hanya ditampilkan (tidak bisa diubah murid) dan tidak dikirim ke server --}}
             <div class="form-group boxed">
                 <h4>NISN</h4>
                 <div class="input-wrapper">
-                    <input type="text" class="form-control" value="{{ $murid->nisn }}" name="nisn"
-                        placeholder="Masukkan NISN" autocomplete="off">
+                    <input type="text" class="form-control" value="{{ $murid->nisn }}" disabled>
                 </div>
             </div>
             <div class="form-group boxed">
                 <h4>Jurusan</h4>
-                <select name="kode_jurusan" id="kode_jurusan" class="form-control">
-                    <option value="">Pilih Jurusan</option>
-                    @foreach ($jurusan as $j)
-                        <option {{ $murid->kode_jurusan == $j->kode_jurusan ? 'selected' : '' }}
-                            value="{{ $j->kode_jurusan }}">{{ $j->nama_jurusan }}</option>
-                    @endforeach
-                </select>
+                <div class="input-wrapper">
+                    <input type="text" class="form-control"
+                        value="{{ optional($jurusan->firstWhere('kode_jurusan', $murid->kode_jurusan))->nama_jurusan ?? '-' }}"
+                        disabled>
+                </div>
             </div>
             <div class="form-group boxed">
                 <h4>Kelas</h4>
-                <select name="kelas" id="kelas" class="form-control">
-                    <option value="">Pilih Kelas</option>
-                    <option value="X" {{ $murid->kelas == 'X' ? 'selected' : '' }}>X</option>
-                    <option value="XI" {{ $murid->kelas == 'XI' ? 'selected' : '' }}>XI</option>
-                    <option value="XII" {{ $murid->kelas == 'XII' ? 'selected' : '' }}>XII</option>
-                </select>
+                <div class="input-wrapper">
+                    <input type="text" class="form-control" value="{{ $murid->kelas }}" disabled>
+                </div>
             </div>
             <div class="form-group boxed">
                 <h4>Nomor HP Orang Tua</h4>
