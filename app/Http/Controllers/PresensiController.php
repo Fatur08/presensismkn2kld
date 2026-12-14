@@ -397,25 +397,17 @@ class PresensiController extends Controller
         $tahun = $request->tahun;
         $nisn = str_pad((string) Auth::guard('murid')->user()->nisn, 10, '0', STR_PAD_LEFT);
 
-        // Ambil jam_masuk dari tabel jamsekolah
-        $jamMasuk = DB::table('jamsekolah')->where('id', 1)->value('jam_masuk');
-
-        // Jika tidak ada data jam_masuk, gunakan default "07:00"
-        $jamMasuk = $jamMasuk ?? '07:00';
-
-        $jamPulangAsli = DB::table('jamsekolah')->where('id', 1)->value('jam_pulang') ?? '16:00';
-
-        // Tambahkan 5 menit toleransi
-        $jamPulangBatas = Carbon::parse($jamPulangAsli)->addMinutes(5)->format('H:i:s');
-
         $histori = DB::table('presensi')
-            ->whereRaw('MONTH(tgl_presensi)="' . $bulan . '"')
-            ->whereRaw('YEAR(tgl_presensi)="' . $tahun . '"')
+            ->whereMonth('tgl_presensi', $bulan)
+            ->whereYear('tgl_presensi', $tahun)
             ->where('nisn', $nisn)
             ->orderBy('tgl_presensi')
             ->get();
 
-        return view('presensi.gethistori', compact('histori', 'bulan', 'tahun', 'jamMasuk', 'jamPulangBatas', 'jamPulangAsli'));
+        $hariini = date('Y-m-d');
+        $sudahTutup = Presensi::sudahTutup();
+
+        return view('presensi.gethistori', compact('histori', 'bulan', 'tahun', 'hariini', 'sudahTutup'));
     }
 
     public function izin()
@@ -497,9 +489,8 @@ class PresensiController extends Controller
     {
         $nisn = trim($request->nisn) ?: null;
         $nama_lengkap = trim($request->nama_lengkap) ?: null;
-        $jamMasuk = DB::table('jamsekolah')->where('id', 1)->value('jam_masuk') ?? '07:00:00';
-        $jamPulangAsli = DB::table('jamsekolah')->where('id', 1)->value('jam_pulang') ?? '16:00:00';
-        $jamPulangBatas = Carbon::parse($jamPulangAsli)->addMinutes(5)->format('H:i:s');
+        $jamMasuk = Presensi::jamSekolah()->jam_masuk;
+        $sudahTutup = Presensi::sudahTutup();
         $tanggal = $request->tanggal ?? date('Y-m-d');
         $hari = Carbon::parse($tanggal)->dayOfWeek; // 0 = Minggu
         $isLibur = DB::table('libur_sekolah')
@@ -521,6 +512,7 @@ class PresensiController extends Controller
                     'presensi.jam_out',
                     'presensi.lokasi_in',
                     'presensi.lokasi_out',
+                    'presensi.status',
 
                     // 👉 STATUS IZIN / SAKIT
                     'pengajuan_izin.status as status_izin'
@@ -556,8 +548,7 @@ class PresensiController extends Controller
         return view('presensi.getpresensi', compact(
             'presensi',
             'jamMasuk',
-            'jamPulangAsli',
-            'jamPulangBatas',
+            'sudahTutup',
             'tanggal',
             'hari',
             'isLibur'
