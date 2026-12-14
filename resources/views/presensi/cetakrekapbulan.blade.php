@@ -800,6 +800,3 @@ use Carbon\Carbon;
 </body>
 
 </html>
-<?php
-$conn->close();
-?>
