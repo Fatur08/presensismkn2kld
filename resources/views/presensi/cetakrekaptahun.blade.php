@@ -2,7 +2,6 @@
 // require '../vendor/autoload.php';
 use Carbon\Carbon;
 \Carbon\Carbon::setLocale('id');
-$conn = new mysqli('localhost', 'u859704623_fatur8', 'Presensismkn2kld123*', 'u859704623_aplikasi_absen');
 ?>
 
 <!DOCTYPE html>
