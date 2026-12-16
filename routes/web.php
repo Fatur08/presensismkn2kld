@@ -88,6 +88,7 @@ Route::middleware(['auth:user'])->group(function () {
     Route::post('/murid/edit', [MuridController::class, 'edit']);
     Route::post('/murid/{nisn}/update', [MuridController::class, 'update']);
     Route::post('/murid/{nisn}/delete', [MuridController::class, 'delete']);
+    Route::post('/murid/{nisn}/resetpassword', [MuridController::class, 'resetpassword']);
     Route::get('/get-murid-by-kelas-jurusan', [MuridController::class, 'getMuridByKelasJurusan']);
 
     //Jurusan
