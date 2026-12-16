@@ -113,56 +113,57 @@ use Carbon\Carbon;
                 </div>
             </div>
             <div id="rekappresensi" style="margin-bottom: 100px;">
-                <h3>Rekap Presensi Bulan {{ $namabulan[$bulanini] }} Tahun {{ $tahunini }}</h3>
+                <h3>Rekap Presensi {{ $namabulan[$bulanini] }} {{ $tahunini }}</h3>
+
+                @php
+                    $kotakRekap = [
+                        [
+                            'label' => 'Hadir',
+                            'jumlah' => $rekappresensi->jmlhadir,
+                            'ikon' => 'accessibility-outline',
+                            'warna' => '#1e6fff',
+                        ],
+                        [
+                            'label' => 'Izin',
+                            'jumlah' => $rekapizin->jmlizin,
+                            'ikon' => 'newspaper-outline',
+                            'warna' => '#1fa75a',
+                        ],
+                        [
+                            'label' => 'Sakit',
+                            'jumlah' => $rekapizin->jmlsakit,
+                            'ikon' => 'medkit-outline',
+                            'warna' => '#f59e0b',
+                        ],
+                        [
+                            'label' => 'Terlambat',
+                            'jumlah' => $rekappresensi->jmlterlambat,
+                            'ikon' => 'alarm-outline',
+                            'warna' => '#e5383b',
+                        ],
+                    ];
+                @endphp
+
                 <div class="row">
-                    <div class="col-3">
-                        <div class="card">
-                            <div class="card-body text-center" style="padding: 12px 12px !important; line-height:0.8rem">
-                                <span class="badge bg-danger"
-                                    style="position: absolute; top:3px; right:10px; font-size:0.6rem; z-index:999;">{{ $rekappresensi->jmlhadir }}</span>
-                                <ion-icon name="accessibility-outline" style="font-size: 1.6rem"
-                                    class="text-primary mb-1"></ion-icon>
-                                <br>
-                                <span style="font-size: 0.8rem; font-weight:500">Hadir</span>
+                    @foreach ($kotakRekap as $k)
+                        <div class="col-6 mb-2">
+                            <div class="card" style="border-radius: 14px; border-left: 5px solid {{ $k['warna'] }};">
+                                <div class="card-body d-flex align-items-center"
+                                    style="padding: 18px 16px; min-height: 120px;">
+                                    <ion-icon name="{{ $k['ikon'] }}"
+                                        style="font-size: 2.4rem; color: {{ $k['warna'] }}; flex-shrink: 0;"></ion-icon>
+                                    <div style="margin-left: 14px; line-height: 1.2;">
+                                        <div style="font-size: 2rem; font-weight: 700; color: #141515;">
+                                            {{ $k['jumlah'] }}
+                                        </div>
+                                        <div style="font-size: 0.95rem; font-weight: 500; white-space: nowrap;">
+                                            {{ $k['label'] }}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card">
-                            <div class="card-body text-center" style="padding: 12px 12px !important; line-height:0.8rem">
-                                <span class="badge bg-danger"
-                                    style="position: absolute; top:3px; right:10px; font-size:0.6rem; z-index:999;">{{ $rekapizin->jmlizin }}</span>
-                                <ion-icon name="newspaper-outline" style="font-size: 1.6rem"
-                                    class="text-success mb-1"></ion-icon>
-                                <br>
-                                <span style="font-size: 0.8rem; font-weight:500">Izin</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card">
-                            <div class="card-body text-center" style="padding: 12px 12px !important; line-height:0.8rem">
-                                <span class="badge bg-danger"
-                                    style="position: absolute; top:3px; right:10px; font-size:0.6rem; z-index:999;">{{ $rekapizin->jmlsakit }}</span>
-                                <ion-icon name="medkit-outline" style="font-size: 1.6rem"
-                                    class="text-warning mb-1"></ion-icon>
-                                <br>
-                                <span style="font-size: 0.8rem; font-weight:500">Sakit</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card">
-                            <div class="card-body text-center" style="padding: 12px 12px !important; line-height:0.8rem">
-                                <span class="badge bg-danger"
-                                    style="position: absolute; top:3px; right:10px; font-size:0.6rem; z-index:999;">{{ $rekappresensi->jmlterlambat }}</span>
-                                <ion-icon name="alarm-outline" style="font-size: 1.6rem"
-                                    class="text-danger mb-1"></ion-icon>
-                                <br>
-                                <span style="font-size: 0.8rem; font-weight:500">Terlambat</span>
-                            </div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
