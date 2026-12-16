@@ -318,7 +318,6 @@ class PresensiController extends Controller
     public function updateprofile(Request $request)
     {
         $nisn = str_pad((string) Auth::guard('murid')->user()->nisn, 10, '0', STR_PAD_LEFT);
-        $nama_lengkap = $request->nama_lengkap;
         $no_hp = $request->no_hp;
 
         $murid = DB::table('murid')
@@ -347,10 +346,9 @@ class PresensiController extends Controller
             $foto = $murid->foto;
         }
 
-        // Murid hanya boleh mengubah nama lengkap, nomor HP orang tua, password, dan foto.
-        // NISN, kelas, dan jurusan sengaja tidak diambil dari request.
+        // Murid hanya boleh mengubah nomor HP orang tua, password, dan foto.
+        // Nama lengkap, NISN, kelas, dan jurusan sengaja tidak diambil dari request.
         $data = [
-            'nama_lengkap' => $nama_lengkap,
             'no_hp' => $no_hp,
             'foto' => $foto
         ];
