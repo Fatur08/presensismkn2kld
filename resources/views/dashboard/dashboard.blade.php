@@ -112,7 +112,7 @@ use Carbon\Carbon;
                     </div>
                 </div>
             </div>
-            <div id="rekappresensi">
+            <div id="rekappresensi" style="margin-bottom: 100px;">
                 <h3>Rekap Presensi Bulan {{ $namabulan[$bulanini] }} Tahun {{ $tahunini }}</h3>
                 <div class="row">
                     <div class="col-3">
@@ -162,107 +162,6 @@ use Carbon\Carbon;
                                 <span style="font-size: 0.8rem; font-weight:500">Terlambat</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-            <div class="presencetab mt-2">
-                <div class="tab-pane fade show active" id="pilled" role="tabpanel">
-                    <ul class="nav nav-tabs style1" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#home" role="tab">
-                                Bulan Ini
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#profile" role="tab">
-                                Hari ini
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="tab-content mt-2" style="margin-bottom:100px;">
-                    <div class="tab-pane fade show active" id="home" role="tabpanel">
-                        <ul class="listview image-listview">
-                            @php
-                                $no = 1;
-                            @endphp
-                            <style>
-                                th {
-                                    font-size: 13px;
-                                    text-align: center;
-                                }
-
-                                td {
-                                    font-size: 13px;
-                                    text-align: center;
-                                }
-                            </style>
-                            <table style="width: 100%;">
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Hari / Tgl</th>
-                                    <th>Jam Masuk</th>
-                                    <th>Jam Pulang</th>
-                                </tr>
-                                @foreach ($historibulanini as $d)
-                                    <tr>
-                                        <td>{{ $no++ }}</td>
-                                        <td>
-                                            <div>{{ \Carbon\Carbon::parse($d->tgl_presensi)->translatedFormat('l') }}</div>
-                                            <div>{{ date('d-m-Y', strtotime($d->tgl_presensi)) }}</div>
-                                        </td>
-                                        <td>
-                                            <span class="{{ $d->status === 'hadir' ? 'bg-success' : 'bg-danger' }}"
-                                                style="color:#fff; padding:2px 8px; border-radius:6px; font-size:12px;">
-                                                {{ $d->jam_in }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="{{ $d->jam_out != null ? 'bg-success' : 'bg-danger' }}"
-                                                style="color:#fff; padding:2px 8px; border-radius:6px; font-size:12px;">
-                                                {{ $d->jam_out != null ? $d->jam_out : 'Belum Absen' }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </table>
-                        </ul>
-                    </div>
-                    <div class="tab-pane fade" id="profile" role="tabpanel">
-                        <ul class="listview image-listview">
-                            @php
-                                $no = 1;
-                            @endphp
-                            <style>
-                                th {
-                                    font-size: 13px;
-                                    text-align: center;
-                                }
-                            </style>
-                            <table style="width: 100%;">
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Nama Murid</th>
-                                    <th>Jam Masuk</th>
-                                </tr>
-                                @foreach ($leaderboard as $d)
-                                    <tr>
-                                        <td style="text-align: center; vertical-align: top; font-size: 13px;">
-                                            {{ $no++ }}</td>
-                                        <td style="text-align: left; font-size: 13px;">
-                                            <div>
-                                                <b>{{ $d->nama_lengkap }}</b><br>
-                                                <small class="text-muted">{{ $d->kelas }}
-                                                    {{ $d->kode_jurusan }}</small>
-                                            </div>
-                                        </td>
-                                        <td style="text-align: center; font-size: 13px;">
-                                            <span class="badge {{ $d->status === 'hadir' ? 'bg-success' : 'bg-danger' }}">
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </table>
-                        </ul>
                     </div>
                 </div>
             </div>
