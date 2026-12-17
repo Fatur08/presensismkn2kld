@@ -153,14 +153,15 @@
                                                         </td>
                                                         <td style='text-align: center;'>{{ $d->kode_jurusan }}</td>
                                                         <td style='text-align: center;'>
-                                                            <div class="btn-group">
+                                                            <div class="d-flex flex-column gap-1"
+                                                                style="min-width: 150px;">
                                                                 <a href="#" class="edit btn btn-info btn-sm"
                                                                     data-nisn="{{ str_pad($d->nisn, 10, '0', STR_PAD_LEFT) }}">
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width="24"
                                                                         height="24" viewBox="0 0 24 24" fill="none"
                                                                         stroke="currentColor" stroke-width="2"
                                                                         stroke-linecap="round" stroke-linejoin="round"
-                                                                        class="icon icon-tabler icons-tabler-outline icon-tabler-edit">
+                                                                        class="icon icon-tabler icon-tabler-edit">
                                                                         <path stroke="none" d="M0 0h24v24H0z"
                                                                             fill="none" />
                                                                         <path
@@ -169,31 +170,13 @@
                                                                             d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
                                                                         <path d="M16 5l3 3" />
                                                                     </svg>
+                                                                    Edit Data
                                                                 </a>
                                                                 <form
-                                                                    action="/murid/{{ str_pad($d->nisn, 10, '0', STR_PAD_LEFT) }}/delete"
-                                                                    style="margin-left: 5px;" method="POST">
-                                                                    @csrf
-                                                                    <a class="btn btn-danger btn-sm delete-confirm">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                                                            width="24" height="24"
-                                                                            viewBox="0 0 24 24" fill="currentColor"
-                                                                            class="icon icon-tabler icons-tabler-filled icon-tabler-trash">
-                                                                            <path stroke="none" d="M0 0h24v24H0z"
-                                                                                fill="none" />
-                                                                            <path
-                                                                                d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007h16z" />
-                                                                            <path
-                                                                                d="M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005h4z" />
-                                                                        </svg>
-                                                                    </a>
-                                                                </form>
-                                                                <form
                                                                     action="/murid/{{ str_pad($d->nisn, 10, '0', STR_PAD_LEFT) }}/resetpassword"
-                                                                    style="margin-left: 5px;" method="POST">
+                                                                    method="POST" style="margin:0;">
                                                                     @csrf
-                                                                    <a class="btn btn-warning btn-sm reset-confirm"
-                                                                        title="Reset Password">
+                                                                    <a class="btn btn-warning btn-sm reset-confirm w-100">
                                                                         <svg xmlns="http://www.w3.org/2000/svg"
                                                                             width="24" height="24"
                                                                             viewBox="0 0 24 24" fill="none"
@@ -206,6 +189,26 @@
                                                                                 d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z" />
                                                                             <path d="M15 9h.01" />
                                                                         </svg>
+                                                                        Reset Password
+                                                                    </a>
+                                                                </form>
+                                                                <form
+                                                                    action="/murid/{{ str_pad($d->nisn, 10, '0', STR_PAD_LEFT) }}/delete"
+                                                                    method="POST" style="margin:0;">
+                                                                    @csrf
+                                                                    <a class="btn btn-danger btn-sm delete-confirm w-100">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                                            width="24" height="24"
+                                                                            viewBox="0 0 24 24" fill="currentColor"
+                                                                            class="icon icon-tabler icons-tabler-filled icon-tabler-trash">
+                                                                            <path stroke="none" d="M0 0h24v24H0z"
+                                                                                fill="none" />
+                                                                            <path
+                                                                                d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007h16z" />
+                                                                            <path
+                                                                                d="M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005h4z" />
+                                                                        </svg>
+                                                                        Hapus
                                                                     </a>
                                                                 </form>
                                                             </div>
@@ -325,7 +328,7 @@
                                             class="icon icon-tabler icon-tabler-phone">
                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                             <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4
-                                                     a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
+                                                         a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
                                         </svg>
                                     </span>
 
