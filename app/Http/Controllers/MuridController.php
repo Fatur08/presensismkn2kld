@@ -99,114 +99,52 @@ class MuridController extends Controller
 
     public function update(Request $request)
     {
-        $nisn_lama = $request->nisn_lama; // dari hidden input
-        $nisn_baru = $request->nisn_baru; // dari form editable
+        // NISN tidak dapat diubah; hidden input hanya dipakai untuk menunjuk murid yang diedit.
+        $nisn = $request->nisn_lama;
 
-        $edit_nama_lengkap = $request->edit_nama_lengkap;
-        $edit_kelas = $request->edit_kelas;
-        $edit_no_hp = $request->edit_no_hp;
-        $edit_kode_jurusan = $request->edit_kode_jurusan;
-        //$password = Hash::make('12345');
-        $old_foto = $request->old_foto;
-
-        // Cek jika nisn baru sudah ada tapi bukan milik data yang sedang diedit
-        $cek = DB::table('murid')
-            ->where('nisn', $nisn_baru)
-            ->where('nisn', '<>', $nisn_lama)
-            ->exists();
-
-        if ($cek) {
-            return Redirect::back()->with(['error' => 'NISN sudah digunakan oleh murid lain']);
+        $murid = DB::table('murid')->where('nisn', $nisn)->first();
+        if (!$murid) {
+            return Redirect::back()->with(['error' => 'Data Gagal Diupdate (data tidak ditemukan)']);
         }
 
+        $old_foto = $murid->foto;
+        $edit_foto = $old_foto;
         if ($request->hasFile('edit_foto')) {
-            $edit_foto = $nisn_baru . "." . $request->file('edit_foto')->getClientOriginalExtension();
-        } else {
-            // Tidak upload → rename foto lama jika NISN berubah
-            if ($nisn_lama != $nisn_baru && $old_foto) {
-                $ext = pathinfo($old_foto, PATHINFO_EXTENSION);
-                $edit_foto = $nisn_baru . '.' . $ext;
-            } else {
-                $edit_foto = $old_foto;
-            }
+            $edit_foto = $nisn . "." . $request->file('edit_foto')->getClientOriginalExtension();
         }
 
         DB::beginTransaction();
         try {
-            $data = [
-                'nisn' => $nisn_baru,
-                'nama_lengkap' => $edit_nama_lengkap,
-                'kelas' => $edit_kelas,
-                'no_hp' => $edit_no_hp,
+            DB::table('murid')->where('nisn', $nisn)->update([
+                'nama_lengkap' => $request->edit_nama_lengkap,
+                'kelas' => $request->edit_kelas,
+                'no_hp' => $request->edit_no_hp,
+                'kode_jurusan' => $request->edit_kode_jurusan,
                 'foto' => $edit_foto,
-                'kode_jurusan' => $edit_kode_jurusan,
-                //'password' => $password
-            ];
+            ]);
 
-            $update = DB::table('murid')->where('nisn', $nisn_lama)->update($data);
-
-            DB::table('pengajuan_izin')
-                ->where('nisn', $nisn_lama)
-                ->update(['nisn' => $nisn_baru]);
-
-            DB::table('presensi')
-                ->where('nisn', $nisn_lama)
-                ->update(['nisn' => $nisn_baru]);
-
-            DB::table('riwayat_pelanggaran')
-                ->where('nisn', $nisn_lama)
-                ->update(['nisn' => $nisn_baru]);
-
-
-            if ($update) {
-                if ($request->hasFile('edit_foto')) {
-                    // === JIKA UPLOAD FOTO BARU ===
-                    $edit_foto = $nisn_baru . "." . $request->file('edit_foto')->getClientOriginalExtension();
-                    $folderpath = "public/uploads/murid/";
-                    $folderpathold = $folderpath . $old_foto;
-                    // Hapus foto lama
-                    if ($old_foto && Storage::exists($folderpathold)) {
-                        Storage::delete($folderpathold);
-                    }
-                    // Simpan foto baru
-                    $request->file('edit_foto')->storeAs($folderpath, $edit_foto);
-                    // Copy ke public/storage
-                    $publicPath = public_path('storage/uploads/murid/');
-                    if (!is_dir($publicPath)) {
-                        mkdir($publicPath, 0777, true);
-                    }
-                    $sourceFile = storage_path('app/' . $folderpath . $edit_foto);
-                    $destinationFile = $publicPath . $edit_foto;
-                    copy($sourceFile, $destinationFile);
-
-                } else if ($nisn_lama != $nisn_baru && $old_foto) {
-                    // === JIKA TIDAK UPLOAD FOTO, TAPI NISN BERUBAH ===
-                    $ext = pathinfo($old_foto, PATHINFO_EXTENSION);
-                    $edit_foto = $nisn_baru . "." . $ext;
-                    $folderpath = "public/uploads/murid/";
-                    $folderpathold = $folderpath . $old_foto;
-                    $folderpathnew = $folderpath . $edit_foto;
-                    // Rename file lama
-                    if (Storage::exists($folderpathold)) {
-                        Storage::move($folderpathold, $folderpathnew);
-                    }
-                    // Copy ulang ke public/storage
-                    $publicPath = public_path('storage/uploads/murid/');
-                    if (!is_dir($publicPath)) {
-                        mkdir($publicPath, 0777, true);
-                    }
-                    $sourceFile = storage_path('app/' . $folderpathnew);
-                    $destinationFile = $publicPath . $edit_foto;
-                    copy($sourceFile, $destinationFile);
+            if ($request->hasFile('edit_foto')) {
+                $folderpath = "public/uploads/murid/";
+                $folderpathold = $folderpath . $old_foto;
+                // Hapus foto lama
+                if ($old_foto && Storage::exists($folderpathold)) {
+                    Storage::delete($folderpathold);
                 }
-                DB::commit();
-                return Redirect::back()->with(['success' => 'Data Berhasil Diupdate']);
-            } else {
-                DB::rollBack();
-                return Redirect::back()->with(['error' => 'Data Gagal Diupdate (data tidak ditemukan)']);
+                // Simpan foto baru
+                $request->file('edit_foto')->storeAs($folderpath, $edit_foto);
+                // Copy ke public/storage
+                $publicPath = public_path('storage/uploads/murid/');
+                if (!is_dir($publicPath)) {
+                    mkdir($publicPath, 0777, true);
+                }
+                copy(storage_path('app/' . $folderpath . $edit_foto), $publicPath . $edit_foto);
             }
+
+            DB::commit();
+            return Redirect::back()->with(['success' => 'Data Berhasil Diupdate']);
         } catch (\Exception $e) {
-            //dd($e);
+            DB::rollBack();
+            return Redirect::back()->with(['error' => 'Data Gagal Diupdate']);
         }
     }
 
