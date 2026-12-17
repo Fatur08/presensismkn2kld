@@ -3,10 +3,9 @@
     <form action="/murid/{{ $murid->nisn }}/update" method="POST" id="FormEditMurid" enctype="multipart/form-data">
         @csrf
         <div class="row">
-            <div class="col-12">
-                <div class="input-icon mb-3">
+            <div class="col-12 mb-3">
+                <div class="input-icon">
                     <span class="input-icon-addon">
-                        <!-- Download SVG icon from http://tabler-icons.io/i/user -->
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                             stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-barcode">
@@ -24,8 +23,8 @@
                     <input type="hidden" id="nisn_lama" name="nisn_lama" value="{{ $murid->nisn }}">
                     <input type="text" value="{{ $murid->nisn }}" class="form-control"
                         style="background-color:#e2e5ea; color:#7b8190; border-style:dashed; cursor:not-allowed;" disabled>
-                    <small class="text-muted">NISN tidak dapat diubah</small>
                 </div>
+                <small class="text-muted">NISN tidak dapat diubah</small>
             </div>
         </div>
         <div class="row">
