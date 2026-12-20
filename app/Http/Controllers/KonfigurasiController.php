@@ -170,14 +170,13 @@ class KonfigurasiController extends Controller
         $tanggal_libur = $request->tanggal_libur;
         $keterangan_libur = trim($request->keterangan_libur);
 
-        // Cek: tanggal DAN keterangan yang sama persis sudah ada
+        // Cek: tanggal yang sama sudah terdaftar (satu tanggal = satu data libur)
         $sudahAda = DB::table('libur_sekolah')
             ->whereDate('tanggal', $tanggal_libur)
-            ->where('keterangan', $keterangan_libur)
-            ->exists();
+            ->first();
 
         if ($sudahAda) {
-            return Redirect::back()->with(['error' => 'Libur "' . $keterangan_libur . '" pada tanggal tersebut sudah terdaftar']);
+            return Redirect::back()->with(['error' => 'Tanggal tersebut sudah terdaftar sebagai libur: ' . $sudahAda->keterangan]);
         }
 
         $insert = DB::table('libur_sekolah')->insert([
