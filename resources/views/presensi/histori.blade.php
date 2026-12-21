@@ -42,7 +42,7 @@
             <div class="col-12">
                 <div class="form-group">
                     <button class="btn btn-primary btn-block" id="getdata">
-                        <ion-icon name="search-outline"></ion-icon>Search
+                        <ion-icon name="search-outline"></ion-icon>Cari
                     </button>
                 </div>
             </div>
